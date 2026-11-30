@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/Databases/" />
+  <Folder Name="/Databases/OLTP/">
+    <Project Path="PubsOLTP/PubsOLTP.sqlproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/Databases/DataWarehouse/">
+    <Project Path="PubsDW/PubsDW.sqlproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+</Solution>
