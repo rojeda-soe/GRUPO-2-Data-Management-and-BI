@@ -1,5 +1,7 @@
 # GRUPO 2 - Data Management and Business Intelligence
 
+*Proyecto para la materia de Data Management And Business Intelligence de la Maestria en Ciencia de Datos e Inteligencia Artificial de la UAGRM.*
+
 Solución de Inteligencia de Negocios construida de forma incremental sobre la base de datos **Pubs** (editorial / venta de libros), usando SQL Server, SQL Server Database Projects (Visual Studio) y, en las siguientes entregas, Integration Services (ETL) y el modelo OLAP.
 
 | Semana | Entrega | Proyecto |
