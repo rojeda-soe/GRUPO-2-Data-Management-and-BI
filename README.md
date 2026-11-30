@@ -32,6 +32,9 @@ GRUPO-2-Data-Management-and-BI/
     ├── 1_OLTP/
     └── 2_DW/
 ```
+## Docente
+
+- Ing. Msc. Marcelo Claure
 
 ## Integrantes - Grupo 2
 
