@@ -16,8 +16,10 @@ GRUPO-2-Data-Management-and-BI/
 ├── PubsBI.slnx                    # Solución de Visual Studio con ambos proyectos
 ├── PubsOLTP/                      # Semana 1: base de datos transaccional (pubs)
 │   ├── dbo/Tables                 # Tablas con columna [RowVersion]
-│   ├── dbo/Stored Procedures      # Get*ChangeByRowVersion (extracción incremental)
-│   └── ...
+│   ├── dbo/Views                  # Vista titleview
+│   ├── dbo/Stored Procedures      # Reportes de Pubs y Get*ChangeByRowVersion (extracción incremental)
+│   ├── dbo/User Defined Types     # Tipos de datos propios: id, tid, empid
+│   └── Security                   # Esquema [staging]
 ├── PubsDW/                        # Semana 2: Data Warehouse (modelo estrella)
 │   ├── Schema/Security/schemas    # Esquema [staging]
 │   ├── Schema/Tables/dbo          # Dimensiones, hechos, puente y PackageConfig
