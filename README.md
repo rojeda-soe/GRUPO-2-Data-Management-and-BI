@@ -7,15 +7,15 @@ Solución de Inteligencia de Negocios construida de forma incremental sobre la b
 | Semana | Entrega | Proyecto |
 |---|---|---|
 | 1 | Base de datos transaccional (OLTP) en un SQL Server Project | `PubsOLTP` |
-| 2 | **Diseño e implementación del almacén de datos (Data Warehouse)** | `PubsDW` |
-| 3 | ETL (Integration Services) | *pendiente* |
+| 2 | Diseño e implementación del almacén de datos (Data Warehouse) | `PubsDW` |
+| 3 | **Paquete ETL (Integration Services) + Job de SQL Server Agent** | `PubsETL` |
 | 4 | Cubo / capa de visualización | *pendiente* |
 
 ## Estructura del repositorio
 
 ```
 GRUPO-2-Data-Management-and-BI/
-├── PubsBI.slnx                    # Solución de Visual Studio con ambos proyectos
+├── PubsBI.slnx                    # Solución de Visual Studio con los tres proyectos
 ├── PubsOLTP/                      # Semana 1: base de datos transaccional (pubs)
 │   ├── dbo/Tables                 # Tablas con columna [RowVersion]
 │   ├── dbo/Views                  # Vista titleview
@@ -28,9 +28,17 @@ GRUPO-2-Data-Management-and-BI/
 │   ├── Schema/Tables/staging      # Área de ensayo (staging)
 │   ├── Schema/Programmability     # Procedimientos de merge y de control del ETL
 │   └── Scripts                    # Post-deployment: DimDate y PackageConfig
+├── PubsETL/                       # Semana 3: proyecto Integration Services (ETL)
+│   ├── PubsETL.dtproj             # Proyecto SSIS (modelo de despliegue por proyecto)
+│   ├── DimStore.dtsx              # Paquete: stores + discounts   → DimStore
+│   ├── DimTitle.dtsx              # Paquete: titles + publishers  → DimTitle
+│   ├── DimAuthor.dtsx             # Paquete: authors              → DimAuthor
+│   ├── BridgeTitleAuthor.dtsx     # Paquete: titleauthor          → BridgeTitleAuthor
+│   └── FactSales.dtsx             # Paquete: sales                → FactSales
 └── Files/SQL_Scripts/             # Los mismos objetos como scripts para SSMS
     ├── 1_OLTP/
-    └── 2_DW/
+    ├── 2_DW/
+    └── 3_JOB/                     # Job de SQL Server Agent que orquesta el ETL
 ```
 ## Docente
 
@@ -291,16 +299,100 @@ erDiagram
 - Nuevos: `GetAuthorChangeByRowVersion` y `GetTitleAuthorChangeByRowVersion`.
 - Se eliminó la referencia fija `[pubs].[dbo]...` para que los procedimientos funcionen con cualquier nombre de base de datos.
 
+## Semana 3: Paquete ETL (Integration Services)
+
+El proyecto **`PubsETL`** (SQL Server Integration Services) mueve los datos de `pubs` (OLTP) hacia `PubsDW` (modelo estrella). Tiene **un paquete por tabla** del warehouse y sigue el patrón de **carga incremental por `RowVersion`** visto en clase. Así, en cada ejecución solo viajan los registros que se insertaron o cambiaron desde la última carga (procesamiento por lotes, modelo *pull*).
+
+### Conexiones
+
+Cada paquete usa dos Connection Managers OLE DB (proveedor **Microsoft OLE DB Driver for SQL Server**, `MSOLEDBSQL`, autenticación de Windows):
+
+| Connection Manager | Servidor | Base de datos | Rol |
+|---|---|---|---|
+| `Source.PubsOLTP` | `localhost` | `pubs` | Origen (OLTP) |
+| `Target.PubsDW` | `localhost` | `PubsDW` | Destino (warehouse) |
+
+Ajuste al OLTP en esta semana: `GetSalesChangeByRowVersion` devuelve `qty` como `INT`, igual que `FactSales.Quantity`. Así el flujo no necesita una conversión de tipos (`smallint` → `int`).
+
+Variables de cada paquete (Int64): `User::dbts` (posición actual de la base OLTP) y `User::lastRowVersion` (última posición cargada).
+
+### Flujo de control (igual en los 5 paquetes)
+
+```
+Get Database RowVersion ─► Get LastRowVersion ─► Clean-up staging ─► Load <Tabla> (Data Flow) ─► Sync Staging ─► Update config
+```
+
+| Paso | Tipo | Conexión | Qué hace |
+|---|---|---|---|
+| Get Database RowVersion | Execute SQL Task | Source | `EXECUTE dbo.GetDatabaseRowVersion` → `User::dbts` (fin del rango) |
+| Get LastRowVersion | Execute SQL Task | Target | `EXECUTE dbo.GetLastPackageRowVersion @tableName='<Tabla>'` → `User::lastRowVersion` (inicio del rango) |
+| Clean-up staging | Execute SQL Task | Target | `TRUNCATE TABLE staging.<tabla>` |
+| Load &lt;Tabla&gt; | Data Flow Task | Source → Target | Extrae, busca llaves subrogadas y carga (ver abajo) |
+| Sync Staging | Execute SQL Task | Target | `EXECUTE dbo.DW_Merge<Tabla>`: aplica los cambios del staging (`UPDATE`) |
+| Update config | Execute SQL Task | Target | `EXECUTE dbo.UpdateLastPackageRowVersion '<Tabla>', ?` con el parámetro 0 = `User::dbts` |
+
+### Flujo de datos de las dimensiones (`DimStore`, `DimTitle`, `DimAuthor`)
+
+```
+OLE DB Source: Get<...>ChangeByRowVersion(@startRow = lastRowVersion, @endRow = dbts)
+        │
+     Lookup <Dim> (por llave de negocio → devuelve la SK)
+     ┌──┴──────────────────────┐
+ No Match (registro NUEVO)   Match (registro EXISTENTE que cambió)
+     │                          │
+ OLE DB Destination          OLE DB Destination
+ → dbo.Dim<...> (INSERT;     → staging.<tabla> (con la SK)
+   la SK la genera IDENTITY)   → luego "Sync Staging" hace el UPDATE
+```
+
+### Flujo de datos de la tabla puente y de hechos
+
+`BridgeTitleAuthor` y `FactSales` primero **resuelven las llaves subrogadas** con lookups encadenados configurados como *Fail component*. Si una venta trae una tienda o un título que no existe en la dimensión, la data es inconsistente y el paquete falla en lugar de cargar basura. Después, un último lookup contra la propia tabla decide si la fila es nueva o existente:
+
+| Paquete | Lookups de llaves subrogadas | Lookup final (nuevo vs. existente) |
+|---|---|---|
+| `BridgeTitleAuthor` | `DimTitle` (TitleID → TitleSK), `DimAuthor` (AuthorID → AuthorSK) | `BridgeTitleAuthor` por (TitleSK, AuthorSK) |
+| `FactSales` | `DimStore` (StoreID → StoreSK), `DimTitle` (TitleID → TitleSK) | `FactSales` por (StoreID, OrderNumber, TitleID) |
+
+### Orden de ejecución y orquestación (SQL Server Agent)
+
+Las dimensiones se cargan antes que la tabla puente y la de hechos, porque estas necesitan las llaves subrogadas:
+
+```
+DimStore → DimTitle → DimAuthor → BridgeTitleAuthor → FactSales
+```
+
+`Files/SQL_Scripts/3_JOB/PubsETL-Job.sql` crea el job **`PubsETL-Job`**. Tiene 5 pasos (uno por paquete, desde el catálogo `\SSISDB\Pubs\PubsETL`), cada uno con *on success → siguiente paso* y *on failure → terminar con error*, y una programación **cada 1 minuto**. Así el warehouse queda **eventualmente consistente** con el OLTP sin bloquear las transacciones del sistema.
+
+### Pruebas realizadas
+
+Los 5 paquetes se ejecutaron con `dtexec` (SQL Server Integration Services) contra `pubs` y `PubsDW`:
+
+| Prueba | Resultado |
+|---|---|
+| Carga inicial (`LastRowVersion = 0`) | DimStore 6, DimTitle 18, DimAuthor 23, BridgeTitleAuthor 25, FactSales 21 filas: igual que el OLTP. Totales: 493 unidades y $6,676.90 (cuadran con `sales × titles.price`) |
+| Cambios en el OLTP: nombre de tienda, nombre de editorial, teléfono de autor, % de regalías, cantidad de una venta | Propagados por *staging + merge* a DimStore, a los 6 títulos de la editorial (DimTitle), a DimAuthor, a BridgeTitleAuthor y a FactSales |
+| Inserciones en el OLTP: tienda nueva y venta nueva de esa tienda | Insertadas en DimStore y FactSales (con `OrderDateKey = 20261206`) en la misma corrida |
+| Segunda corrida sin cambios | No inserta ni duplica nada (solo actualiza `PackageConfig`) |
+
 ## Cómo desplegar
 
-**Opción A: Visual Studio (SQL Server Database Project)**
+**Opción A: Visual Studio**
 1. Abrir `PubsBI.slnx`.
 2. Clic derecho en `PubsOLTP` → **Publish** sobre la base `pubs` restaurada desde `Pubs.bak`.
-3. Clic derecho en `PubsDW` → **Publish** a una base nueva, por ejemplo `PubsDW`. El post-deployment carga `DimDate` y `PackageConfig`. No se cargan datos de negocio, eso lo hará el ETL.
+3. Clic derecho en `PubsDW` → **Publish** a una base nueva, por ejemplo `PubsDW`. El post-deployment carga `DimDate` y `PackageConfig`. No se cargan datos de negocio, eso lo hace el ETL.
+4. En `PubsETL`, revisar en cada paquete que los Connection Managers apunten al servidor correcto. Si no tienen instalado el *Microsoft OLE DB Driver for SQL Server*, deben elegir otro proveedor de la lista.
+5. Probar un paquete con clic derecho → **Execute Package**, en orden: DimStore, DimTitle, DimAuthor, BridgeTitleAuthor y FactSales.
+6. En SSMS, crear el catálogo: **Integration Services Catalogs → Create Catalog** (habilitar CLR y asignar contraseña) y una carpeta `Pubs`.
+7. Clic derecho en `PubsETL` → **Deploy** a `localhost`, ruta `/SSISDB/Pubs/PubsETL`.
+8. Ejecutar `Files/SQL_Scripts/3_JOB/PubsETL-Job.sql` y verificar que **SQL Server Agent** esté iniciado.
 
 **Opción B: SSMS (scripts)**
 1. `Files/SQL_Scripts/1_OLTP/01_Pubs-GetChangesByRowVersion.sql` (sobre `pubs`, que ya debe tener las columnas `RowVersion`).
 2. `Files/SQL_Scripts/2_DW/01_PubsDW-Schema.sql` → `02_Populate_DimDate.sql` → `03_Patch_DimDate.sql` → `04_Populate_PackageConfig.sql`.
+3. Desplegar `PubsETL` (pasos 6 y 7 de la opción A) y ejecutar `Files/SQL_Scripts/3_JOB/PubsETL-Job.sql`.
+
+> Para volver a cargar todo desde cero: vaciar las tablas del DW (primero `FactSales` y `BridgeTitleAuthor`, después las dimensiones) y poner `UPDATE dbo.PackageConfig SET LastRowVersion = 0`.
 
 ### Consulta de ejemplo sobre el modelo estrella
 

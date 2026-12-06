@@ -1,0 +1,334 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/6/2026 10:00:00 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="GRUPO2"
+  DTS:CreatorName="GRUPO2"
+  DTS:Description="Carga incremental de la tabla puente BridgeTitleAuthor (titleauthor)"
+  DTS:DTSID="{0D33CBED-BB7B-5AF4-A1BC-D4DCF8666021}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.5685.0"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="BridgeTitleAuthor"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{BADE714A-B0A9-560D-885E-3ACE931FDA1F}">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[Source.PubsOLTP]" DTS:CreationName="OLEDB" DTS:DTSID="{A37F2A8E-27BB-5598-A19F-81A8422D3E85}" DTS:ObjectName="Source.PubsOLTP">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager DTS:ConnectRetryCount="1" DTS:ConnectRetryInterval="5" DTS:ConnectionString="Data Source=localhost;Initial Catalog=pubs;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Application Name=SSIS-BridgeTitleAuthor-{A37F2A8E-27BB-5598-A19F-81A8422D3E85}localhost.pubs;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[Target.PubsDW]" DTS:CreationName="OLEDB" DTS:DTSID="{E952C7F9-C09F-5061-AABB-0A0CD2BBF2E4}" DTS:ObjectName="Target.PubsDW">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager DTS:ConnectRetryCount="1" DTS:ConnectRetryInterval="5" DTS:ConnectionString="Data Source=localhost;Initial Catalog=PubsDW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Application Name=SSIS-BridgeTitleAuthor-{E952C7F9-C09F-5061-AABB-0A0CD2BBF2E4}localhost.PubsDW;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable DTS:CreationName="" DTS:DTSID="{9849FB91-ED38-5EC5-90E4-A0878B488764}" DTS:IncludeInDebugDump="6789" DTS:Namespace="User" DTS:ObjectName="dbts">
+      <DTS:VariableValue DTS:DataType="20">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable DTS:CreationName="" DTS:DTSID="{67C4586F-68BB-50F7-BAFA-F7F407D99D2C}" DTS:IncludeInDebugDump="6789" DTS:Namespace="User" DTS:ObjectName="lastRowVersion">
+      <DTS:VariableValue DTS:DataType="20">0</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable DTS:refId="Package\Get Database RowVersion" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{0B6F49BB-9E47-5641-A239-79614CB71E0E}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Get Database RowVersion" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{A37F2A8E-27BB-5598-A19F-81A8422D3E85}" SQLTask:SqlStatementSource="EXECUTE [dbo].[GetDatabaseRowVersion]" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"><SQLTask:ResultBinding SQLTask:ResultName="DBTS" SQLTask:DtsVariableName="User::dbts" /></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Get LastRowVersion" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{1C2138DA-C03C-523A-AE8E-1EC3BC8D6860}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Get LastRowVersion" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{E952C7F9-C09F-5061-AABB-0A0CD2BBF2E4}" SQLTask:SqlStatementSource="EXECUTE [dbo].[GetLastPackageRowVersion] @tableName = 'TitleAuthor'" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"><SQLTask:ResultBinding SQLTask:ResultName="LastRowVersion" SQLTask:DtsVariableName="User::lastRowVersion" /></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Clean-up staging" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{4C113E6D-0578-56A6-BD99-5F2CE785475E}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Clean-up staging" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{E952C7F9-C09F-5061-AABB-0A0CD2BBF2E4}" SQLTask:SqlStatementSource="TRUNCATE TABLE [staging].[titleauthor];" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Load TitleAuthor" DTS:CreationName="Microsoft.Pipeline" DTS:Description="Data Flow Task" DTS:DTSID="{B0C35F93-85EC-520D-ABF5-D6B0DE7D29FF}" DTS:ExecutableType="Microsoft.Pipeline" DTS:LocaleID="-1" DTS:ObjectName="Load TitleAuthor" DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline version="1">
+          <components>
+<component refId="Package\Load TitleAuthor\Get TitleAuthor" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="OLE DB Source" name="Get TitleAuthor" usesDispositions="true" version="7">
+  <properties>
+    <property dataType="System.Int32" name="CommandTimeout">0</property>
+    <property dataType="System.String" name="OpenRowset"></property>
+    <property dataType="System.String" name="OpenRowsetVariable"></property>
+    <property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">EXECUTE [dbo].[GetTitleAuthorChangeByRowVersion] @startRow = ?, @endRow = ?</property>
+    <property dataType="System.String" name="SqlCommandVariable"></property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+    <property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">2</property>
+    <property dataType="System.String" name="ParameterMapping">"@startRow:Input",{67C4586F-68BB-50F7-BAFA-F7F407D99D2C};"@endRow:Input",{9849FB91-ED38-5EC5-90E4-A0878B488764};</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load TitleAuthor\Get TitleAuthor.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Source.PubsOLTP]" connectionManagerRefId="Package.ConnectionManagers[Source.PubsOLTP]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+  </connections>
+  <outputs>
+    <output refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+      <outputColumns><outputColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[title_id]" codePage="1252" dataType="str" length="6" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].ExternalColumns[title_id]" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[title_id]" name="title_id" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[au_id]" codePage="1252" dataType="str" length="11" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].ExternalColumns[au_id]" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[au_id]" name="au_id" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[au_ord]" dataType="ui1" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].ExternalColumns[au_ord]" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[au_ord]" name="au_ord" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[royaltyper]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].ExternalColumns[royaltyper]" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[royaltyper]" name="royaltyper" truncationRowDisposition="FailComponent" /></outputColumns>
+      <externalMetadataColumns isUsed="True"><externalMetadataColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].ExternalColumns[title_id]" codePage="1252" dataType="str" length="6" name="title_id" /><externalMetadataColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].ExternalColumns[au_id]" codePage="1252" dataType="str" length="11" name="au_id" /><externalMetadataColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].ExternalColumns[au_ord]" dataType="ui1" name="au_ord" /><externalMetadataColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].ExternalColumns[royaltyper]" dataType="i4" name="royaltyper" /></externalMetadataColumns>
+    </output>
+    <output refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+      <outputColumns><outputColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[title_id]" codePage="1252" dataType="str" length="6" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[title_id]" name="title_id" /><outputColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[au_id]" codePage="1252" dataType="str" length="11" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[au_id]" name="au_id" /><outputColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[au_ord]" dataType="ui1" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[au_ord]" name="au_ord" /><outputColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[royaltyper]" dataType="i4" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[royaltyper]" name="royaltyper" /><outputColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" /><outputColumn refId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" /></outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load TitleAuthor\Lookup Title" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="Joins additional columns to the data flow by looking up values in a table." name="Lookup Title" usesDispositions="true" version="6">
+  <properties>
+    <property dataType="System.String" name="SqlCommand" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT [TitleSK], [TitleID] FROM [dbo].[DimTitle]</property>
+    <property dataType="System.String" name="SqlCommandParam" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">select * from (SELECT [TitleSK], [TitleID] FROM [dbo].[DimTitle]) [refTable]
+where [refTable].[TitleID] = ?</property>
+    <property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+    <property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+    <property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">0</property>
+    <property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+    <property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+    <property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+    <property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name=&quot;TitleSK&quot; dataType=&quot;DT_I4&quot; length=&quot;0&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;0&quot;/&gt;&lt;referenceColumn name=&quot;TitleID&quot; dataType=&quot;DT_STR&quot; length=&quot;6&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;1252&quot;/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+    <property containsID="true" dataType="System.String" name="ParameterMap">#{Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[title_id]};</property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load TitleAuthor\Lookup Title.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load TitleAuthor\Lookup Title.Inputs[Lookup Input]" name="Lookup Input">
+      <inputColumns><inputColumn refId="Package\Load TitleAuthor\Lookup Title.Inputs[Lookup Input].Columns[title_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="6" cachedName="title_id" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[title_id]">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table that a column joins." name="JoinToReferenceColumn">TitleID</property>
+    <property dataType="System.Null" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn" />
+  </properties>
+</inputColumn></inputColumns>
+      <externalMetadataColumns />
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" errorRowDisposition="FailComponent" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Load TitleAuthor\Lookup Title.Inputs[Lookup Input]">
+      <outputColumns><outputColumn refId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Match Output].Columns[TitleSK]" dataType="i4" errorOrTruncationOperation="Copy Column" lineageId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Match Output].Columns[TitleSK]" name="TitleSK" truncationRowDisposition="FailComponent">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn">TitleSK</property>
+  </properties>
+</outputColumn></outputColumns>
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup No Match Output]" description="The Lookup output that handles rows with no matching entries in the reference dataset." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Load TitleAuthor\Lookup Title.Inputs[Lookup Input]">
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Error Output]" exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Load TitleAuthor\Lookup Title.Inputs[Lookup Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load TitleAuthor\Lookup Author" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="Joins additional columns to the data flow by looking up values in a table." name="Lookup Author" usesDispositions="true" version="6">
+  <properties>
+    <property dataType="System.String" name="SqlCommand" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT [AuthorSK], [AuthorID] FROM [dbo].[DimAuthor]</property>
+    <property dataType="System.String" name="SqlCommandParam" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">select * from (SELECT [AuthorSK], [AuthorID] FROM [dbo].[DimAuthor]) [refTable]
+where [refTable].[AuthorID] = ?</property>
+    <property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+    <property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+    <property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">0</property>
+    <property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+    <property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+    <property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+    <property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name=&quot;AuthorSK&quot; dataType=&quot;DT_I4&quot; length=&quot;0&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;0&quot;/&gt;&lt;referenceColumn name=&quot;AuthorID&quot; dataType=&quot;DT_STR&quot; length=&quot;11&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;1252&quot;/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+    <property containsID="true" dataType="System.String" name="ParameterMap">#{Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[au_id]};</property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load TitleAuthor\Lookup Author.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load TitleAuthor\Lookup Author.Inputs[Lookup Input]" name="Lookup Input">
+      <inputColumns><inputColumn refId="Package\Load TitleAuthor\Lookup Author.Inputs[Lookup Input].Columns[au_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="11" cachedName="au_id" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[au_id]">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table that a column joins." name="JoinToReferenceColumn">AuthorID</property>
+    <property dataType="System.Null" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn" />
+  </properties>
+</inputColumn></inputColumns>
+      <externalMetadataColumns />
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" errorRowDisposition="FailComponent" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Load TitleAuthor\Lookup Author.Inputs[Lookup Input]">
+      <outputColumns><outputColumn refId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Match Output].Columns[AuthorSK]" dataType="i4" errorOrTruncationOperation="Copy Column" lineageId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Match Output].Columns[AuthorSK]" name="AuthorSK" truncationRowDisposition="FailComponent">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn">AuthorSK</property>
+  </properties>
+</outputColumn></outputColumns>
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup No Match Output]" description="The Lookup output that handles rows with no matching entries in the reference dataset." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Load TitleAuthor\Lookup Author.Inputs[Lookup Input]">
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Error Output]" exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Load TitleAuthor\Lookup Author.Inputs[Lookup Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load TitleAuthor\Lookup TitleAuthor" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="Joins additional columns to the data flow by looking up values in a table." name="Lookup TitleAuthor" usesDispositions="true" version="6">
+  <properties>
+    <property dataType="System.String" name="SqlCommand" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT [TitleSK], [AuthorSK] FROM [dbo].[BridgeTitleAuthor]</property>
+    <property dataType="System.String" name="SqlCommandParam" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">select * from (SELECT [TitleSK], [AuthorSK] FROM [dbo].[BridgeTitleAuthor]) [refTable]
+where [refTable].[TitleSK] = ? AND [refTable].[AuthorSK] = ?</property>
+    <property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+    <property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+    <property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">1</property>
+    <property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+    <property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+    <property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+    <property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name=&quot;TitleSK&quot; dataType=&quot;DT_I4&quot; length=&quot;0&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;0&quot;/&gt;&lt;referenceColumn name=&quot;AuthorSK&quot; dataType=&quot;DT_I4&quot; length=&quot;0&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;0&quot;/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+    <property containsID="true" dataType="System.String" name="ParameterMap">#{Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Match Output].Columns[TitleSK]};#{Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Match Output].Columns[AuthorSK]};</property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load TitleAuthor\Lookup TitleAuthor.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load TitleAuthor\Lookup TitleAuthor.Inputs[Lookup Input]" name="Lookup Input">
+      <inputColumns><inputColumn refId="Package\Load TitleAuthor\Lookup TitleAuthor.Inputs[Lookup Input].Columns[TitleSK]" cachedDataType="i4" cachedName="TitleSK" lineageId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Match Output].Columns[TitleSK]">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table that a column joins." name="JoinToReferenceColumn">TitleSK</property>
+    <property dataType="System.Null" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn" />
+  </properties>
+</inputColumn><inputColumn refId="Package\Load TitleAuthor\Lookup TitleAuthor.Inputs[Lookup Input].Columns[AuthorSK]" cachedDataType="i4" cachedName="AuthorSK" lineageId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Match Output].Columns[AuthorSK]">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table that a column joins." name="JoinToReferenceColumn">AuthorSK</property>
+    <property dataType="System.Null" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn" />
+  </properties>
+</inputColumn></inputColumns>
+      <externalMetadataColumns />
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load TitleAuthor\Lookup TitleAuthor.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Load TitleAuthor\Lookup TitleAuthor.Inputs[Lookup Input]">
+      <outputColumns></outputColumns>
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load TitleAuthor\Lookup TitleAuthor.Outputs[Lookup No Match Output]" description="The Lookup output that handles rows with no matching entries in the reference dataset." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Load TitleAuthor\Lookup TitleAuthor.Inputs[Lookup Input]">
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load TitleAuthor\Lookup TitleAuthor.Outputs[Lookup Error Output]" exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Load TitleAuthor\Lookup TitleAuthor.Inputs[Lookup Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load TitleAuthor\Lookup TitleAuthor.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load TitleAuthor\Lookup TitleAuthor.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load TitleAuthor\Lookup TitleAuthor.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load TitleAuthor\Lookup TitleAuthor.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load TitleAuthor\Load Bridge" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Load Bridge" usesDispositions="true" version="4">
+  <properties>
+    <property dataType="System.Int32" name="CommandTimeout">0</property>
+    <property dataType="System.String" name="OpenRowset">[dbo].[BridgeTitleAuthor]</property>
+    <property dataType="System.String" name="OpenRowsetVariable"></property>
+    <property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+    <property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+    <property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+    <property dataType="System.Boolean" name="FastLoadKeepNulls">true</property>
+    <property dataType="System.String" name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+    <property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load TitleAuthor\Load Bridge.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+      <inputColumns><inputColumn refId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].Columns[TitleSK]" cachedDataType="i4" cachedName="TitleSK" externalMetadataColumnId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].ExternalColumns[TitleSK]" lineageId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Match Output].Columns[TitleSK]" /><inputColumn refId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].Columns[AuthorSK]" cachedDataType="i4" cachedName="AuthorSK" externalMetadataColumnId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].ExternalColumns[AuthorSK]" lineageId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Match Output].Columns[AuthorSK]" /><inputColumn refId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].Columns[au_ord]" cachedDataType="ui1" cachedName="au_ord" externalMetadataColumnId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].ExternalColumns[AuthorOrder]" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[au_ord]" /><inputColumn refId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].Columns[royaltyper]" cachedDataType="i4" cachedName="royaltyper" externalMetadataColumnId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].ExternalColumns[RoyaltyPercentage]" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[royaltyper]" /></inputColumns>
+      <externalMetadataColumns isUsed="True"><externalMetadataColumn refId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].ExternalColumns[TitleSK]" dataType="i4" name="TitleSK" /><externalMetadataColumn refId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].ExternalColumns[AuthorSK]" dataType="i4" name="AuthorSK" /><externalMetadataColumn refId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].ExternalColumns[AuthorOrder]" dataType="ui1" name="AuthorOrder" /><externalMetadataColumn refId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input].ExternalColumns[RoyaltyPercentage]" dataType="i4" name="RoyaltyPercentage" /></externalMetadataColumns>
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load TitleAuthor\Load Bridge.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load TitleAuthor\Load Bridge.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load TitleAuthor\Load Bridge.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load TitleAuthor\Load Bridge.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load TitleAuthor\Load Bridge.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load TitleAuthor\Load staging" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Load staging" usesDispositions="true" version="4">
+  <properties>
+    <property dataType="System.Int32" name="CommandTimeout">0</property>
+    <property dataType="System.String" name="OpenRowset">[staging].[titleauthor]</property>
+    <property dataType="System.String" name="OpenRowsetVariable"></property>
+    <property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+    <property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+    <property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+    <property dataType="System.Boolean" name="FastLoadKeepNulls">true</property>
+    <property dataType="System.String" name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+    <property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load TitleAuthor\Load staging.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+      <inputColumns><inputColumn refId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].Columns[TitleSK]" cachedDataType="i4" cachedName="TitleSK" externalMetadataColumnId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[TitleSK]" lineageId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Match Output].Columns[TitleSK]" /><inputColumn refId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].Columns[AuthorSK]" cachedDataType="i4" cachedName="AuthorSK" externalMetadataColumnId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[AuthorSK]" lineageId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Match Output].Columns[AuthorSK]" /><inputColumn refId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].Columns[au_ord]" cachedDataType="ui1" cachedName="au_ord" externalMetadataColumnId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[AuthorOrder]" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[au_ord]" /><inputColumn refId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].Columns[royaltyper]" cachedDataType="i4" cachedName="royaltyper" externalMetadataColumnId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[RoyaltyPercentage]" lineageId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output].Columns[royaltyper]" /></inputColumns>
+      <externalMetadataColumns isUsed="True"><externalMetadataColumn refId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[TitleSK]" dataType="i4" name="TitleSK" /><externalMetadataColumn refId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[AuthorSK]" dataType="i4" name="AuthorSK" /><externalMetadataColumn refId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[AuthorOrder]" dataType="ui1" name="AuthorOrder" /><externalMetadataColumn refId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[RoyaltyPercentage]" dataType="i4" name="RoyaltyPercentage" /></externalMetadataColumns>
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load TitleAuthor\Load staging.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load TitleAuthor\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load TitleAuthor\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load TitleAuthor\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load TitleAuthor\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+          </components>
+          <paths><path refId="Package\Load TitleAuthor.Paths[OLE DB Source Output]" endId="Package\Load TitleAuthor\Lookup Title.Inputs[Lookup Input]" name="OLE DB Source Output" startId="Package\Load TitleAuthor\Get TitleAuthor.Outputs[OLE DB Source Output]" /><path refId="Package\Load TitleAuthor.Paths[Lookup Match Output]" endId="Package\Load TitleAuthor\Lookup Author.Inputs[Lookup Input]" name="Lookup Match Output" startId="Package\Load TitleAuthor\Lookup Title.Outputs[Lookup Match Output]" /><path refId="Package\Load TitleAuthor.Paths[Lookup Match Output 1]" endId="Package\Load TitleAuthor\Lookup TitleAuthor.Inputs[Lookup Input]" name="Lookup Match Output" startId="Package\Load TitleAuthor\Lookup Author.Outputs[Lookup Match Output]" /><path refId="Package\Load TitleAuthor.Paths[Lookup Match Output 2]" endId="Package\Load TitleAuthor\Load staging.Inputs[OLE DB Destination Input]" name="Lookup Match Output" startId="Package\Load TitleAuthor\Lookup TitleAuthor.Outputs[Lookup Match Output]" /><path refId="Package\Load TitleAuthor.Paths[Lookup No Match Output]" endId="Package\Load TitleAuthor\Load Bridge.Inputs[OLE DB Destination Input]" name="Lookup No Match Output" startId="Package\Load TitleAuthor\Lookup TitleAuthor.Outputs[Lookup No Match Output]" /></paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Sync Staging" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{64708A97-ECFD-5882-95B2-633BAE0D7A39}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Sync Staging" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{E952C7F9-C09F-5061-AABB-0A0CD2BBF2E4}" SQLTask:SqlStatementSource="EXECUTE [dbo].[DW_MergeBridgeTitleAuthor]" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Update config" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{5EC24E77-2A9B-58EE-8E74-9E04D33389FC}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Update config" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{E952C7F9-C09F-5061-AABB-0A0CD2BBF2E4}" SQLTask:SqlStatementSource="EXECUTE [dbo].[UpdateLastPackageRowVersion] @tableName = 'TitleAuthor', @lastRowVersion = ?" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"><SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::dbts" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" /></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{86A2C3CD-E1FC-5920-8D8B-86D168B8FFFB}" DTS:From="Package\Get Database RowVersion" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Get LastRowVersion" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{E6EAD187-06EB-53B2-BAA2-561559DE0656}" DTS:From="Package\Get LastRowVersion" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Clean-up staging" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 2]" DTS:CreationName="" DTS:DTSID="{8F2339D7-735B-562A-8BF9-A18499EAC50D}" DTS:From="Package\Clean-up staging" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 2" DTS:To="Package\Load TitleAuthor" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 3]" DTS:CreationName="" DTS:DTSID="{3E3808FA-396D-57FF-9C46-A75AFCE5DCE3}" DTS:From="Package\Load TitleAuthor" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 3" DTS:To="Package\Sync Staging" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 4]" DTS:CreationName="" DTS:DTSID="{0F509832-F8C7-574C-9690-90BCDB258B59}" DTS:From="Package\Sync Staging" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 4" DTS:To="Package\Update config" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

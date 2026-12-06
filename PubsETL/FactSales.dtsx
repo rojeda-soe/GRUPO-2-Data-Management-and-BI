@@ -1,0 +1,339 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/6/2026 10:00:00 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="GRUPO2"
+  DTS:CreatorName="GRUPO2"
+  DTS:Description="Carga incremental de la tabla de hechos FactSales (sales)"
+  DTS:DTSID="{80C0D455-3B8B-51AE-BABC-E2BA37F05A3D}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.5685.0"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="FactSales"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{88068C08-0B54-5831-B3E3-A55ACC29A30F}">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[Source.PubsOLTP]" DTS:CreationName="OLEDB" DTS:DTSID="{53FA16C6-0A77-5A38-8EF0-F467AB67D952}" DTS:ObjectName="Source.PubsOLTP">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager DTS:ConnectRetryCount="1" DTS:ConnectRetryInterval="5" DTS:ConnectionString="Data Source=localhost;Initial Catalog=pubs;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Application Name=SSIS-FactSales-{53FA16C6-0A77-5A38-8EF0-F467AB67D952}localhost.pubs;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[Target.PubsDW]" DTS:CreationName="OLEDB" DTS:DTSID="{EF9BC2BC-27F8-51B1-B13B-089DB6D2A28B}" DTS:ObjectName="Target.PubsDW">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager DTS:ConnectRetryCount="1" DTS:ConnectRetryInterval="5" DTS:ConnectionString="Data Source=localhost;Initial Catalog=PubsDW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Application Name=SSIS-FactSales-{EF9BC2BC-27F8-51B1-B13B-089DB6D2A28B}localhost.PubsDW;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable DTS:CreationName="" DTS:DTSID="{8C3017A6-9631-53D7-AC1A-6801CABFFE1B}" DTS:IncludeInDebugDump="6789" DTS:Namespace="User" DTS:ObjectName="dbts">
+      <DTS:VariableValue DTS:DataType="20">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable DTS:CreationName="" DTS:DTSID="{73DA16B4-FCC7-5799-B643-99C877D3A588}" DTS:IncludeInDebugDump="6789" DTS:Namespace="User" DTS:ObjectName="lastRowVersion">
+      <DTS:VariableValue DTS:DataType="20">0</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable DTS:refId="Package\Get Database RowVersion" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{D71A5D58-7F47-57D3-9A66-108934679A93}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Get Database RowVersion" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{53FA16C6-0A77-5A38-8EF0-F467AB67D952}" SQLTask:SqlStatementSource="EXECUTE [dbo].[GetDatabaseRowVersion]" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"><SQLTask:ResultBinding SQLTask:ResultName="DBTS" SQLTask:DtsVariableName="User::dbts" /></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Get LastRowVersion" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{8CDA3361-FCE0-5F48-98C7-FA6B99260769}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Get LastRowVersion" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{EF9BC2BC-27F8-51B1-B13B-089DB6D2A28B}" SQLTask:SqlStatementSource="EXECUTE [dbo].[GetLastPackageRowVersion] @tableName = 'Sales'" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"><SQLTask:ResultBinding SQLTask:ResultName="LastRowVersion" SQLTask:DtsVariableName="User::lastRowVersion" /></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Clean-up staging" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{0B8F6E76-BC12-53F6-B698-37B5EF22412F}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Clean-up staging" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{EF9BC2BC-27F8-51B1-B13B-089DB6D2A28B}" SQLTask:SqlStatementSource="TRUNCATE TABLE [staging].[sales];" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Load Sales" DTS:CreationName="Microsoft.Pipeline" DTS:Description="Data Flow Task" DTS:DTSID="{1CC48D60-DF7E-59B9-B027-C89EC7CFB682}" DTS:ExecutableType="Microsoft.Pipeline" DTS:LocaleID="-1" DTS:ObjectName="Load Sales" DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline version="1">
+          <components>
+<component refId="Package\Load Sales\Get Sales" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="OLE DB Source" name="Get Sales" usesDispositions="true" version="7">
+  <properties>
+    <property dataType="System.Int32" name="CommandTimeout">0</property>
+    <property dataType="System.String" name="OpenRowset"></property>
+    <property dataType="System.String" name="OpenRowsetVariable"></property>
+    <property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">EXECUTE [dbo].[GetSalesChangeByRowVersion] @startRow = ?, @endRow = ?</property>
+    <property dataType="System.String" name="SqlCommandVariable"></property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+    <property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">2</property>
+    <property dataType="System.String" name="ParameterMapping">"@startRow:Input",{73DA16B4-FCC7-5799-B643-99C877D3A588};"@endRow:Input",{8C3017A6-9631-53D7-AC1A-6801CABFFE1B};</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load Sales\Get Sales.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Source.PubsOLTP]" connectionManagerRefId="Package.ConnectionManagers[Source.PubsOLTP]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+  </connections>
+  <outputs>
+    <output refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+      <outputColumns><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[stor_id]" codePage="1252" dataType="str" length="4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[stor_id]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[stor_id]" name="stor_id" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[ord_num]" codePage="1252" dataType="str" length="20" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[ord_num]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[ord_num]" name="ord_num" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[title_id]" codePage="1252" dataType="str" length="6" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[title_id]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[title_id]" name="title_id" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[OrderDateKey]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[OrderDateKey]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[OrderDateKey]" name="OrderDateKey" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[qty]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[qty]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[qty]" name="qty" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[UnitPrice]" dataType="cy" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[UnitPrice]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[UnitPrice]" name="UnitPrice" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[SalesAmount]" dataType="cy" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[SalesAmount]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[SalesAmount]" name="SalesAmount" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[payterms]" codePage="1252" dataType="str" length="12" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[payterms]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[payterms]" name="payterms" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[OrderDate]" dataType="dbDate" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[OrderDate]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[OrderDate]" name="OrderDate" truncationRowDisposition="FailComponent" /></outputColumns>
+      <externalMetadataColumns isUsed="True"><externalMetadataColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[stor_id]" codePage="1252" dataType="str" length="4" name="stor_id" /><externalMetadataColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[ord_num]" codePage="1252" dataType="str" length="20" name="ord_num" /><externalMetadataColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[title_id]" codePage="1252" dataType="str" length="6" name="title_id" /><externalMetadataColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[OrderDateKey]" dataType="i4" name="OrderDateKey" /><externalMetadataColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[qty]" dataType="i4" name="qty" /><externalMetadataColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[UnitPrice]" dataType="cy" name="UnitPrice" /><externalMetadataColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[SalesAmount]" dataType="cy" name="SalesAmount" /><externalMetadataColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[payterms]" codePage="1252" dataType="str" length="12" name="payterms" /><externalMetadataColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].ExternalColumns[OrderDate]" dataType="dbDate" name="OrderDate" /></externalMetadataColumns>
+    </output>
+    <output refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+      <outputColumns><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[stor_id]" codePage="1252" dataType="str" length="4" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[stor_id]" name="stor_id" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[ord_num]" codePage="1252" dataType="str" length="20" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[ord_num]" name="ord_num" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[title_id]" codePage="1252" dataType="str" length="6" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[title_id]" name="title_id" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[OrderDateKey]" dataType="i4" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[OrderDateKey]" name="OrderDateKey" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[qty]" dataType="i4" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[qty]" name="qty" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[UnitPrice]" dataType="cy" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[UnitPrice]" name="UnitPrice" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[SalesAmount]" dataType="cy" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[SalesAmount]" name="SalesAmount" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[payterms]" codePage="1252" dataType="str" length="12" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[payterms]" name="payterms" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[OrderDate]" dataType="dbDate" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[OrderDate]" name="OrderDate" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" /><outputColumn refId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" /></outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load Sales\Lookup Store" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="Joins additional columns to the data flow by looking up values in a table." name="Lookup Store" usesDispositions="true" version="6">
+  <properties>
+    <property dataType="System.String" name="SqlCommand" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT [StoreSK], [StoreID] FROM [dbo].[DimStore]</property>
+    <property dataType="System.String" name="SqlCommandParam" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">select * from (SELECT [StoreSK], [StoreID] FROM [dbo].[DimStore]) [refTable]
+where [refTable].[StoreID] = ?</property>
+    <property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+    <property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+    <property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">0</property>
+    <property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+    <property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+    <property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+    <property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name=&quot;StoreSK&quot; dataType=&quot;DT_I4&quot; length=&quot;0&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;0&quot;/&gt;&lt;referenceColumn name=&quot;StoreID&quot; dataType=&quot;DT_STR&quot; length=&quot;4&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;1252&quot;/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+    <property containsID="true" dataType="System.String" name="ParameterMap">#{Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[stor_id]};</property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load Sales\Lookup Store.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load Sales\Lookup Store.Inputs[Lookup Input]" name="Lookup Input">
+      <inputColumns><inputColumn refId="Package\Load Sales\Lookup Store.Inputs[Lookup Input].Columns[stor_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="4" cachedName="stor_id" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[stor_id]">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table that a column joins." name="JoinToReferenceColumn">StoreID</property>
+    <property dataType="System.Null" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn" />
+  </properties>
+</inputColumn></inputColumns>
+      <externalMetadataColumns />
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load Sales\Lookup Store.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" errorRowDisposition="FailComponent" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Load Sales\Lookup Store.Inputs[Lookup Input]">
+      <outputColumns><outputColumn refId="Package\Load Sales\Lookup Store.Outputs[Lookup Match Output].Columns[StoreSK]" dataType="i4" errorOrTruncationOperation="Copy Column" lineageId="Package\Load Sales\Lookup Store.Outputs[Lookup Match Output].Columns[StoreSK]" name="StoreSK" truncationRowDisposition="FailComponent">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn">StoreSK</property>
+  </properties>
+</outputColumn></outputColumns>
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load Sales\Lookup Store.Outputs[Lookup No Match Output]" description="The Lookup output that handles rows with no matching entries in the reference dataset." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Load Sales\Lookup Store.Inputs[Lookup Input]">
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load Sales\Lookup Store.Outputs[Lookup Error Output]" exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Load Sales\Lookup Store.Inputs[Lookup Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load Sales\Lookup Store.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Sales\Lookup Store.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load Sales\Lookup Store.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Sales\Lookup Store.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load Sales\Lookup Title" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="Joins additional columns to the data flow by looking up values in a table." name="Lookup Title" usesDispositions="true" version="6">
+  <properties>
+    <property dataType="System.String" name="SqlCommand" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT [TitleSK], [TitleID] FROM [dbo].[DimTitle]</property>
+    <property dataType="System.String" name="SqlCommandParam" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">select * from (SELECT [TitleSK], [TitleID] FROM [dbo].[DimTitle]) [refTable]
+where [refTable].[TitleID] = ?</property>
+    <property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+    <property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+    <property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">0</property>
+    <property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+    <property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+    <property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+    <property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name=&quot;TitleSK&quot; dataType=&quot;DT_I4&quot; length=&quot;0&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;0&quot;/&gt;&lt;referenceColumn name=&quot;TitleID&quot; dataType=&quot;DT_STR&quot; length=&quot;6&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;1252&quot;/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+    <property containsID="true" dataType="System.String" name="ParameterMap">#{Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[title_id]};</property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load Sales\Lookup Title.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load Sales\Lookup Title.Inputs[Lookup Input]" name="Lookup Input">
+      <inputColumns><inputColumn refId="Package\Load Sales\Lookup Title.Inputs[Lookup Input].Columns[title_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="6" cachedName="title_id" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[title_id]">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table that a column joins." name="JoinToReferenceColumn">TitleID</property>
+    <property dataType="System.Null" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn" />
+  </properties>
+</inputColumn></inputColumns>
+      <externalMetadataColumns />
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load Sales\Lookup Title.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" errorRowDisposition="FailComponent" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Load Sales\Lookup Title.Inputs[Lookup Input]">
+      <outputColumns><outputColumn refId="Package\Load Sales\Lookup Title.Outputs[Lookup Match Output].Columns[TitleSK]" dataType="i4" errorOrTruncationOperation="Copy Column" lineageId="Package\Load Sales\Lookup Title.Outputs[Lookup Match Output].Columns[TitleSK]" name="TitleSK" truncationRowDisposition="FailComponent">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn">TitleSK</property>
+  </properties>
+</outputColumn></outputColumns>
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load Sales\Lookup Title.Outputs[Lookup No Match Output]" description="The Lookup output that handles rows with no matching entries in the reference dataset." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Load Sales\Lookup Title.Inputs[Lookup Input]">
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load Sales\Lookup Title.Outputs[Lookup Error Output]" exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Load Sales\Lookup Title.Inputs[Lookup Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load Sales\Lookup Title.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Sales\Lookup Title.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load Sales\Lookup Title.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Sales\Lookup Title.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load Sales\Lookup Sales" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="Joins additional columns to the data flow by looking up values in a table." name="Lookup Sales" usesDispositions="true" version="6">
+  <properties>
+    <property dataType="System.String" name="SqlCommand" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT [StoreID], [OrderNumber], [TitleID] FROM [dbo].[FactSales]</property>
+    <property dataType="System.String" name="SqlCommandParam" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">select * from (SELECT [StoreID], [OrderNumber], [TitleID] FROM [dbo].[FactSales]) [refTable]
+where [refTable].[StoreID] = ? AND [refTable].[OrderNumber] = ? AND [refTable].[TitleID] = ?</property>
+    <property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+    <property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+    <property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">1</property>
+    <property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+    <property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+    <property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+    <property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name=&quot;StoreID&quot; dataType=&quot;DT_STR&quot; length=&quot;4&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;1252&quot;/&gt;&lt;referenceColumn name=&quot;OrderNumber&quot; dataType=&quot;DT_STR&quot; length=&quot;20&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;1252&quot;/&gt;&lt;referenceColumn name=&quot;TitleID&quot; dataType=&quot;DT_STR&quot; length=&quot;6&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;1252&quot;/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+    <property containsID="true" dataType="System.String" name="ParameterMap">#{Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[stor_id]};#{Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[ord_num]};#{Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[title_id]};</property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load Sales\Lookup Sales.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load Sales\Lookup Sales.Inputs[Lookup Input]" name="Lookup Input">
+      <inputColumns><inputColumn refId="Package\Load Sales\Lookup Sales.Inputs[Lookup Input].Columns[stor_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="4" cachedName="stor_id" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[stor_id]">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table that a column joins." name="JoinToReferenceColumn">StoreID</property>
+    <property dataType="System.Null" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn" />
+  </properties>
+</inputColumn><inputColumn refId="Package\Load Sales\Lookup Sales.Inputs[Lookup Input].Columns[ord_num]" cachedCodepage="1252" cachedDataType="str" cachedLength="20" cachedName="ord_num" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[ord_num]">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table that a column joins." name="JoinToReferenceColumn">OrderNumber</property>
+    <property dataType="System.Null" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn" />
+  </properties>
+</inputColumn><inputColumn refId="Package\Load Sales\Lookup Sales.Inputs[Lookup Input].Columns[title_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="6" cachedName="title_id" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[title_id]">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table that a column joins." name="JoinToReferenceColumn">TitleID</property>
+    <property dataType="System.Null" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn" />
+  </properties>
+</inputColumn></inputColumns>
+      <externalMetadataColumns />
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load Sales\Lookup Sales.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Load Sales\Lookup Sales.Inputs[Lookup Input]">
+      <outputColumns></outputColumns>
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load Sales\Lookup Sales.Outputs[Lookup No Match Output]" description="The Lookup output that handles rows with no matching entries in the reference dataset." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Load Sales\Lookup Sales.Inputs[Lookup Input]">
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load Sales\Lookup Sales.Outputs[Lookup Error Output]" exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Load Sales\Lookup Sales.Inputs[Lookup Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load Sales\Lookup Sales.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Sales\Lookup Sales.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load Sales\Lookup Sales.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Sales\Lookup Sales.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load Sales\Add New Sales" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Add New Sales" usesDispositions="true" version="4">
+  <properties>
+    <property dataType="System.Int32" name="CommandTimeout">0</property>
+    <property dataType="System.String" name="OpenRowset">[dbo].[FactSales]</property>
+    <property dataType="System.String" name="OpenRowsetVariable"></property>
+    <property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+    <property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+    <property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+    <property dataType="System.Boolean" name="FastLoadKeepNulls">true</property>
+    <property dataType="System.String" name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+    <property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load Sales\Add New Sales.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+      <inputColumns><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[stor_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="4" cachedName="stor_id" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[StoreID]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[stor_id]" /><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[ord_num]" cachedCodepage="1252" cachedDataType="str" cachedLength="20" cachedName="ord_num" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[OrderNumber]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[ord_num]" /><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[title_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="6" cachedName="title_id" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[TitleID]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[title_id]" /><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[OrderDateKey]" cachedDataType="i4" cachedName="OrderDateKey" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[OrderDateKey]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[OrderDateKey]" /><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[StoreSK]" cachedDataType="i4" cachedName="StoreSK" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[StoreSK]" lineageId="Package\Load Sales\Lookup Store.Outputs[Lookup Match Output].Columns[StoreSK]" /><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[TitleSK]" cachedDataType="i4" cachedName="TitleSK" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[TitleSK]" lineageId="Package\Load Sales\Lookup Title.Outputs[Lookup Match Output].Columns[TitleSK]" /><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[qty]" cachedDataType="i4" cachedName="qty" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[Quantity]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[qty]" /><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[UnitPrice]" cachedDataType="cy" cachedName="UnitPrice" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[UnitPrice]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[UnitPrice]" /><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[SalesAmount]" cachedDataType="cy" cachedName="SalesAmount" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[SalesAmount]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[SalesAmount]" /><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[payterms]" cachedCodepage="1252" cachedDataType="str" cachedLength="12" cachedName="payterms" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[PayTerms]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[payterms]" /><inputColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].Columns[OrderDate]" cachedDataType="dbDate" cachedName="OrderDate" externalMetadataColumnId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[OrderDate]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[OrderDate]" /></inputColumns>
+      <externalMetadataColumns isUsed="True"><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[StoreID]" codePage="1252" dataType="str" length="4" name="StoreID" /><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[OrderNumber]" codePage="1252" dataType="str" length="20" name="OrderNumber" /><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[TitleID]" codePage="1252" dataType="str" length="6" name="TitleID" /><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[OrderDateKey]" dataType="i4" name="OrderDateKey" /><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[StoreSK]" dataType="i4" name="StoreSK" /><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[TitleSK]" dataType="i4" name="TitleSK" /><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[Quantity]" dataType="i4" name="Quantity" /><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[UnitPrice]" dataType="cy" name="UnitPrice" /><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[SalesAmount]" dataType="cy" name="SalesAmount" /><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[PayTerms]" codePage="1252" dataType="str" length="12" name="PayTerms" /><externalMetadataColumn refId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input].ExternalColumns[OrderDate]" dataType="dbDate" name="OrderDate" /></externalMetadataColumns>
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load Sales\Add New Sales.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load Sales\Add New Sales.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Sales\Add New Sales.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load Sales\Add New Sales.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Sales\Add New Sales.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load Sales\Load staging" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Load staging" usesDispositions="true" version="4">
+  <properties>
+    <property dataType="System.Int32" name="CommandTimeout">0</property>
+    <property dataType="System.String" name="OpenRowset">[staging].[sales]</property>
+    <property dataType="System.String" name="OpenRowsetVariable"></property>
+    <property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+    <property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+    <property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+    <property dataType="System.Boolean" name="FastLoadKeepNulls">true</property>
+    <property dataType="System.String" name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+    <property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load Sales\Load staging.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+      <inputColumns><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[stor_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="4" cachedName="stor_id" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[StoreID]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[stor_id]" /><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[ord_num]" cachedCodepage="1252" cachedDataType="str" cachedLength="20" cachedName="ord_num" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[OrderNumber]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[ord_num]" /><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[title_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="6" cachedName="title_id" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[TitleID]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[title_id]" /><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[OrderDateKey]" cachedDataType="i4" cachedName="OrderDateKey" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[OrderDateKey]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[OrderDateKey]" /><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[StoreSK]" cachedDataType="i4" cachedName="StoreSK" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[StoreSK]" lineageId="Package\Load Sales\Lookup Store.Outputs[Lookup Match Output].Columns[StoreSK]" /><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[TitleSK]" cachedDataType="i4" cachedName="TitleSK" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[TitleSK]" lineageId="Package\Load Sales\Lookup Title.Outputs[Lookup Match Output].Columns[TitleSK]" /><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[qty]" cachedDataType="i4" cachedName="qty" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[Quantity]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[qty]" /><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[UnitPrice]" cachedDataType="cy" cachedName="UnitPrice" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[UnitPrice]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[UnitPrice]" /><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[SalesAmount]" cachedDataType="cy" cachedName="SalesAmount" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[SalesAmount]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[SalesAmount]" /><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[payterms]" cachedCodepage="1252" cachedDataType="str" cachedLength="12" cachedName="payterms" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[PayTerms]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[payterms]" /><inputColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].Columns[OrderDate]" cachedDataType="dbDate" cachedName="OrderDate" externalMetadataColumnId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[OrderDate]" lineageId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output].Columns[OrderDate]" /></inputColumns>
+      <externalMetadataColumns isUsed="True"><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[StoreID]" codePage="1252" dataType="str" length="4" name="StoreID" /><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[OrderNumber]" codePage="1252" dataType="str" length="20" name="OrderNumber" /><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[TitleID]" codePage="1252" dataType="str" length="6" name="TitleID" /><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[OrderDateKey]" dataType="i4" name="OrderDateKey" /><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[StoreSK]" dataType="i4" name="StoreSK" /><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[TitleSK]" dataType="i4" name="TitleSK" /><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[Quantity]" dataType="i4" name="Quantity" /><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[UnitPrice]" dataType="cy" name="UnitPrice" /><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[SalesAmount]" dataType="cy" name="SalesAmount" /><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[PayTerms]" codePage="1252" dataType="str" length="12" name="PayTerms" /><externalMetadataColumn refId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[OrderDate]" dataType="dbDate" name="OrderDate" /></externalMetadataColumns>
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load Sales\Load staging.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load Sales\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Sales\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load Sales\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Sales\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+          </components>
+          <paths><path refId="Package\Load Sales.Paths[OLE DB Source Output]" endId="Package\Load Sales\Lookup Store.Inputs[Lookup Input]" name="OLE DB Source Output" startId="Package\Load Sales\Get Sales.Outputs[OLE DB Source Output]" /><path refId="Package\Load Sales.Paths[Lookup Match Output]" endId="Package\Load Sales\Lookup Title.Inputs[Lookup Input]" name="Lookup Match Output" startId="Package\Load Sales\Lookup Store.Outputs[Lookup Match Output]" /><path refId="Package\Load Sales.Paths[Lookup Match Output 1]" endId="Package\Load Sales\Lookup Sales.Inputs[Lookup Input]" name="Lookup Match Output" startId="Package\Load Sales\Lookup Title.Outputs[Lookup Match Output]" /><path refId="Package\Load Sales.Paths[Lookup Match Output 2]" endId="Package\Load Sales\Load staging.Inputs[OLE DB Destination Input]" name="Lookup Match Output" startId="Package\Load Sales\Lookup Sales.Outputs[Lookup Match Output]" /><path refId="Package\Load Sales.Paths[Lookup No Match Output]" endId="Package\Load Sales\Add New Sales.Inputs[OLE DB Destination Input]" name="Lookup No Match Output" startId="Package\Load Sales\Lookup Sales.Outputs[Lookup No Match Output]" /></paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Sync Staging" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{A5FF18D3-4876-526F-9E57-84C7349978E0}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Sync Staging" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{EF9BC2BC-27F8-51B1-B13B-089DB6D2A28B}" SQLTask:SqlStatementSource="EXECUTE [dbo].[DW_MergeFactSales]" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Update config" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{CB4C6286-B932-51DF-9393-AF96C1F33B3F}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Update config" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{EF9BC2BC-27F8-51B1-B13B-089DB6D2A28B}" SQLTask:SqlStatementSource="EXECUTE [dbo].[UpdateLastPackageRowVersion] @tableName = 'Sales', @lastRowVersion = ?" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"><SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::dbts" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" /></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{4ED2F92A-1C2C-5C08-AE67-68E0D1BEC015}" DTS:From="Package\Get Database RowVersion" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Get LastRowVersion" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{6F37FFD9-AD63-58BC-B5D5-3B7A865FD01F}" DTS:From="Package\Get LastRowVersion" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Clean-up staging" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 2]" DTS:CreationName="" DTS:DTSID="{1BC42BD4-F748-5B26-AA90-6E7603258D12}" DTS:From="Package\Clean-up staging" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 2" DTS:To="Package\Load Sales" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 3]" DTS:CreationName="" DTS:DTSID="{36E14C76-86D9-5E71-9DF2-215E6D955500}" DTS:From="Package\Load Sales" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 3" DTS:To="Package\Sync Staging" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 4]" DTS:CreationName="" DTS:DTSID="{92BF2A57-A518-5C6C-8D7E-A8718B9643AF}" DTS:From="Package\Sync Staging" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 4" DTS:To="Package\Update config" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

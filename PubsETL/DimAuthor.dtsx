@@ -1,0 +1,231 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/6/2026 10:00:00 AM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="GRUPO2"
+  DTS:CreatorName="GRUPO2"
+  DTS:Description="Carga incremental de la dimension DimAuthor (authors)"
+  DTS:DTSID="{7789129D-BB76-5FFE-8E3E-B64F78D36EA8}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="16.0.5685.0"
+  DTS:LocaleID="1033"
+  DTS:ObjectName="DimAuthor"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{A7F8C14F-F022-5BEB-9C1C-4CD16DF78C3F}">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[Source.PubsOLTP]" DTS:CreationName="OLEDB" DTS:DTSID="{8F801D18-F2CC-5D93-8836-7CB74CD1D19F}" DTS:ObjectName="Source.PubsOLTP">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager DTS:ConnectRetryCount="1" DTS:ConnectRetryInterval="5" DTS:ConnectionString="Data Source=localhost;Initial Catalog=pubs;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Application Name=SSIS-DimAuthor-{8F801D18-F2CC-5D93-8836-7CB74CD1D19F}localhost.pubs;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[Target.PubsDW]" DTS:CreationName="OLEDB" DTS:DTSID="{3F63B55E-8EE3-55C7-BE15-76C3BF2AD0A9}" DTS:ObjectName="Target.PubsDW">
+      <DTS:ObjectData>
+        <DTS:ConnectionManager DTS:ConnectRetryCount="1" DTS:ConnectRetryInterval="5" DTS:ConnectionString="Data Source=localhost;Initial Catalog=PubsDW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Application Name=SSIS-DimAuthor-{3F63B55E-8EE3-55C7-BE15-76C3BF2AD0A9}localhost.PubsDW;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable DTS:CreationName="" DTS:DTSID="{683EE31B-3691-503E-9EEC-B3A9C2ED210A}" DTS:IncludeInDebugDump="6789" DTS:Namespace="User" DTS:ObjectName="dbts">
+      <DTS:VariableValue DTS:DataType="20">0</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable DTS:CreationName="" DTS:DTSID="{1969A274-11E3-5A84-976C-38E31B985D70}" DTS:IncludeInDebugDump="6789" DTS:Namespace="User" DTS:ObjectName="lastRowVersion">
+      <DTS:VariableValue DTS:DataType="20">0</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable DTS:refId="Package\Get Database RowVersion" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{46100BA0-2102-5CC1-93CF-32CF9B559178}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Get Database RowVersion" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{8F801D18-F2CC-5D93-8836-7CB74CD1D19F}" SQLTask:SqlStatementSource="EXECUTE [dbo].[GetDatabaseRowVersion]" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"><SQLTask:ResultBinding SQLTask:ResultName="DBTS" SQLTask:DtsVariableName="User::dbts" /></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Get LastRowVersion" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{57553CB9-BDB1-5E42-886F-4E029AFD0637}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Get LastRowVersion" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{3F63B55E-8EE3-55C7-BE15-76C3BF2AD0A9}" SQLTask:SqlStatementSource="EXECUTE [dbo].[GetLastPackageRowVersion] @tableName = 'Author'" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"><SQLTask:ResultBinding SQLTask:ResultName="LastRowVersion" SQLTask:DtsVariableName="User::lastRowVersion" /></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Clean-up staging" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{DBAF84E6-B790-54F5-8538-B0D5BDEBA342}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Clean-up staging" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{3F63B55E-8EE3-55C7-BE15-76C3BF2AD0A9}" SQLTask:SqlStatementSource="TRUNCATE TABLE [staging].[author];" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Load Authors" DTS:CreationName="Microsoft.Pipeline" DTS:Description="Data Flow Task" DTS:DTSID="{A175A444-C744-5793-AECF-F92213B7BCDE}" DTS:ExecutableType="Microsoft.Pipeline" DTS:LocaleID="-1" DTS:ObjectName="Load Authors" DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <pipeline version="1">
+          <components>
+<component refId="Package\Load Authors\Get Authors" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="OLE DB Source" name="Get Authors" usesDispositions="true" version="7">
+  <properties>
+    <property dataType="System.Int32" name="CommandTimeout">0</property>
+    <property dataType="System.String" name="OpenRowset"></property>
+    <property dataType="System.String" name="OpenRowsetVariable"></property>
+    <property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">EXECUTE [dbo].[GetAuthorChangeByRowVersion] @startRow = ?, @endRow = ?</property>
+    <property dataType="System.String" name="SqlCommandVariable"></property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+    <property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">2</property>
+    <property dataType="System.String" name="ParameterMapping">"@startRow:Input",{1969A274-11E3-5A84-976C-38E31B985D70};"@endRow:Input",{683EE31B-3691-503E-9EEC-B3A9C2ED210A};</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load Authors\Get Authors.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Source.PubsOLTP]" connectionManagerRefId="Package.ConnectionManagers[Source.PubsOLTP]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+  </connections>
+  <outputs>
+    <output refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+      <outputColumns><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_id]" codePage="1252" dataType="str" length="11" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[au_id]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_id]" name="au_id" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_fname]" codePage="1252" dataType="str" length="20" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[au_fname]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_fname]" name="au_fname" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_lname]" codePage="1252" dataType="str" length="40" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[au_lname]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_lname]" name="au_lname" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[phone]" codePage="1252" dataType="str" length="12" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[phone]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[phone]" name="phone" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[address]" codePage="1252" dataType="str" length="40" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[address]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[address]" name="address" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[city]" codePage="1252" dataType="str" length="20" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[city]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[city]" name="city" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[state]" codePage="1252" dataType="str" length="2" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[state]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[state]" name="state" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[zip]" codePage="1252" dataType="str" length="5" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[zip]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[zip]" name="zip" truncationRowDisposition="FailComponent" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[contract]" dataType="bool" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[contract]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[contract]" name="contract" truncationRowDisposition="FailComponent" /></outputColumns>
+      <externalMetadataColumns isUsed="True"><externalMetadataColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[au_id]" codePage="1252" dataType="str" length="11" name="au_id" /><externalMetadataColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[au_fname]" codePage="1252" dataType="str" length="20" name="au_fname" /><externalMetadataColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[au_lname]" codePage="1252" dataType="str" length="40" name="au_lname" /><externalMetadataColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[phone]" codePage="1252" dataType="str" length="12" name="phone" /><externalMetadataColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[address]" codePage="1252" dataType="str" length="40" name="address" /><externalMetadataColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[city]" codePage="1252" dataType="str" length="20" name="city" /><externalMetadataColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[state]" codePage="1252" dataType="str" length="2" name="state" /><externalMetadataColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[zip]" codePage="1252" dataType="str" length="5" name="zip" /><externalMetadataColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].ExternalColumns[contract]" dataType="bool" name="contract" /></externalMetadataColumns>
+    </output>
+    <output refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+      <outputColumns><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[au_id]" codePage="1252" dataType="str" length="11" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[au_id]" name="au_id" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[au_fname]" codePage="1252" dataType="str" length="20" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[au_fname]" name="au_fname" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[au_lname]" codePage="1252" dataType="str" length="40" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[au_lname]" name="au_lname" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[phone]" codePage="1252" dataType="str" length="12" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[phone]" name="phone" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[address]" codePage="1252" dataType="str" length="40" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[address]" name="address" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[city]" codePage="1252" dataType="str" length="20" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[city]" name="city" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[state]" codePage="1252" dataType="str" length="2" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[state]" name="state" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[zip]" codePage="1252" dataType="str" length="5" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[zip]" name="zip" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[contract]" dataType="bool" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[contract]" name="contract" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" /><outputColumn refId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" /></outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load Authors\Lookup Author" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="Joins additional columns to the data flow by looking up values in a table." name="Lookup Author" usesDispositions="true" version="6">
+  <properties>
+    <property dataType="System.String" name="SqlCommand" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT [AuthorSK], [AuthorID] FROM [dbo].[DimAuthor]</property>
+    <property dataType="System.String" name="SqlCommandParam" expressionType="Notify" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">select * from (SELECT [AuthorSK], [AuthorID] FROM [dbo].[DimAuthor]) [refTable]
+where [refTable].[AuthorID] = ?</property>
+    <property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+    <property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+    <property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">1</property>
+    <property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+    <property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+    <property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+    <property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name=&quot;AuthorSK&quot; dataType=&quot;DT_I4&quot; length=&quot;0&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;0&quot;/&gt;&lt;referenceColumn name=&quot;AuthorID&quot; dataType=&quot;DT_STR&quot; length=&quot;11&quot; precision=&quot;0&quot; scale=&quot;0&quot; codePage=&quot;1252&quot;/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+    <property containsID="true" dataType="System.String" name="ParameterMap">#{Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_id]};</property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load Authors\Lookup Author.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load Authors\Lookup Author.Inputs[Lookup Input]" name="Lookup Input">
+      <inputColumns><inputColumn refId="Package\Load Authors\Lookup Author.Inputs[Lookup Input].Columns[au_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="11" cachedName="au_id" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_id]">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table that a column joins." name="JoinToReferenceColumn">AuthorID</property>
+    <property dataType="System.Null" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn" />
+  </properties>
+</inputColumn></inputColumns>
+      <externalMetadataColumns />
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load Authors\Lookup Author.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Load Authors\Lookup Author.Inputs[Lookup Input]">
+      <outputColumns><outputColumn refId="Package\Load Authors\Lookup Author.Outputs[Lookup Match Output].Columns[AuthorSK]" dataType="i4" errorOrTruncationOperation="Copy Column" lineageId="Package\Load Authors\Lookup Author.Outputs[Lookup Match Output].Columns[AuthorSK]" name="AuthorSK" truncationRowDisposition="FailComponent">
+  <properties>
+    <property dataType="System.String" description="Specifies the column in the reference table from which a column is copied." name="CopyFromReferenceColumn">AuthorSK</property>
+  </properties>
+</outputColumn></outputColumns>
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load Authors\Lookup Author.Outputs[Lookup No Match Output]" description="The Lookup output that handles rows with no matching entries in the reference dataset." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Load Authors\Lookup Author.Inputs[Lookup Input]">
+      <externalMetadataColumns />
+    </output>
+    <output refId="Package\Load Authors\Lookup Author.Outputs[Lookup Error Output]" exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Load Authors\Lookup Author.Inputs[Lookup Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load Authors\Lookup Author.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Authors\Lookup Author.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load Authors\Lookup Author.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Authors\Lookup Author.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load Authors\Load Dim" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Load Dim" usesDispositions="true" version="4">
+  <properties>
+    <property dataType="System.Int32" name="CommandTimeout">0</property>
+    <property dataType="System.String" name="OpenRowset">[dbo].[DimAuthor]</property>
+    <property dataType="System.String" name="OpenRowsetVariable"></property>
+    <property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+    <property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+    <property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+    <property dataType="System.Boolean" name="FastLoadKeepNulls">true</property>
+    <property dataType="System.String" name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+    <property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load Authors\Load Dim.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+      <inputColumns><inputColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].Columns[au_id]" cachedCodepage="1252" cachedDataType="str" cachedLength="11" cachedName="au_id" externalMetadataColumnId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[AuthorID]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_id]" /><inputColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].Columns[au_fname]" cachedCodepage="1252" cachedDataType="str" cachedLength="20" cachedName="au_fname" externalMetadataColumnId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[FirstName]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_fname]" /><inputColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].Columns[au_lname]" cachedCodepage="1252" cachedDataType="str" cachedLength="40" cachedName="au_lname" externalMetadataColumnId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[LastName]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_lname]" /><inputColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].Columns[phone]" cachedCodepage="1252" cachedDataType="str" cachedLength="12" cachedName="phone" externalMetadataColumnId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[Phone]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[phone]" /><inputColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].Columns[address]" cachedCodepage="1252" cachedDataType="str" cachedLength="40" cachedName="address" externalMetadataColumnId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[Address]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[address]" /><inputColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].Columns[city]" cachedCodepage="1252" cachedDataType="str" cachedLength="20" cachedName="city" externalMetadataColumnId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[City]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[city]" /><inputColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].Columns[state]" cachedCodepage="1252" cachedDataType="str" cachedLength="2" cachedName="state" externalMetadataColumnId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[State]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[state]" /><inputColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].Columns[zip]" cachedCodepage="1252" cachedDataType="str" cachedLength="5" cachedName="zip" externalMetadataColumnId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[ZipCode]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[zip]" /><inputColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].Columns[contract]" cachedDataType="bool" cachedName="contract" externalMetadataColumnId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[Contract]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[contract]" /></inputColumns>
+      <externalMetadataColumns isUsed="True"><externalMetadataColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[AuthorSK]" dataType="i4" name="AuthorSK" /><externalMetadataColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[AuthorID]" codePage="1252" dataType="str" length="11" name="AuthorID" /><externalMetadataColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[FirstName]" codePage="1252" dataType="str" length="20" name="FirstName" /><externalMetadataColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[LastName]" codePage="1252" dataType="str" length="40" name="LastName" /><externalMetadataColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[Phone]" codePage="1252" dataType="str" length="12" name="Phone" /><externalMetadataColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[Address]" codePage="1252" dataType="str" length="40" name="Address" /><externalMetadataColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[City]" codePage="1252" dataType="str" length="20" name="City" /><externalMetadataColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[State]" codePage="1252" dataType="str" length="2" name="State" /><externalMetadataColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[ZipCode]" codePage="1252" dataType="str" length="5" name="ZipCode" /><externalMetadataColumn refId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input].ExternalColumns[Contract]" dataType="bool" name="Contract" /></externalMetadataColumns>
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load Authors\Load Dim.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load Authors\Load Dim.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Authors\Load Dim.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load Authors\Load Dim.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Authors\Load Dim.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+<component refId="Package\Load Authors\Load staging" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="OLE DB Destination" name="Load staging" usesDispositions="true" version="4">
+  <properties>
+    <property dataType="System.Int32" name="CommandTimeout">0</property>
+    <property dataType="System.String" name="OpenRowset">[staging].[author]</property>
+    <property dataType="System.String" name="OpenRowsetVariable"></property>
+    <property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+    <property dataType="System.Int32" name="DefaultCodePage">1252</property>
+    <property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+    <property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+    <property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+    <property dataType="System.Boolean" name="FastLoadKeepNulls">true</property>
+    <property dataType="System.String" name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+    <property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+  </properties>
+  <connections>
+    <connection refId="Package\Load Authors\Load staging.Connections[OleDbConnection]" connectionManagerID="Package.ConnectionManagers[Target.PubsDW]" connectionManagerRefId="Package.ConnectionManagers[Target.PubsDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+  </connections>
+  <inputs>
+    <input refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+      <inputColumns><inputColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].Columns[AuthorSK]" cachedDataType="i4" cachedName="AuthorSK" externalMetadataColumnId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[AuthorSK]" lineageId="Package\Load Authors\Lookup Author.Outputs[Lookup Match Output].Columns[AuthorSK]" /><inputColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].Columns[au_fname]" cachedCodepage="1252" cachedDataType="str" cachedLength="20" cachedName="au_fname" externalMetadataColumnId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[FirstName]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_fname]" /><inputColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].Columns[au_lname]" cachedCodepage="1252" cachedDataType="str" cachedLength="40" cachedName="au_lname" externalMetadataColumnId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[LastName]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[au_lname]" /><inputColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].Columns[phone]" cachedCodepage="1252" cachedDataType="str" cachedLength="12" cachedName="phone" externalMetadataColumnId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[Phone]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[phone]" /><inputColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].Columns[address]" cachedCodepage="1252" cachedDataType="str" cachedLength="40" cachedName="address" externalMetadataColumnId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[Address]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[address]" /><inputColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].Columns[city]" cachedCodepage="1252" cachedDataType="str" cachedLength="20" cachedName="city" externalMetadataColumnId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[City]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[city]" /><inputColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].Columns[state]" cachedCodepage="1252" cachedDataType="str" cachedLength="2" cachedName="state" externalMetadataColumnId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[State]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[state]" /><inputColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].Columns[zip]" cachedCodepage="1252" cachedDataType="str" cachedLength="5" cachedName="zip" externalMetadataColumnId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[ZipCode]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[zip]" /><inputColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].Columns[contract]" cachedDataType="bool" cachedName="contract" externalMetadataColumnId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[Contract]" lineageId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output].Columns[contract]" /></inputColumns>
+      <externalMetadataColumns isUsed="True"><externalMetadataColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[AuthorSK]" dataType="i4" name="AuthorSK" /><externalMetadataColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[FirstName]" codePage="1252" dataType="str" length="20" name="FirstName" /><externalMetadataColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[LastName]" codePage="1252" dataType="str" length="40" name="LastName" /><externalMetadataColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[Phone]" codePage="1252" dataType="str" length="12" name="Phone" /><externalMetadataColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[Address]" codePage="1252" dataType="str" length="40" name="Address" /><externalMetadataColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[City]" codePage="1252" dataType="str" length="20" name="City" /><externalMetadataColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[State]" codePage="1252" dataType="str" length="2" name="State" /><externalMetadataColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[ZipCode]" codePage="1252" dataType="str" length="5" name="ZipCode" /><externalMetadataColumn refId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input].ExternalColumns[Contract]" dataType="bool" name="Contract" /></externalMetadataColumns>
+    </input>
+  </inputs>
+  <outputs>
+    <output refId="Package\Load Authors\Load staging.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input]">
+      <outputColumns>
+        <outputColumn refId="Package\Load Authors\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Load Authors\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+        <outputColumn refId="Package\Load Authors\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Load Authors\Load staging.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+      </outputColumns>
+      <externalMetadataColumns />
+    </output>
+  </outputs>
+</component>
+          </components>
+          <paths><path refId="Package\Load Authors.Paths[OLE DB Source Output]" endId="Package\Load Authors\Lookup Author.Inputs[Lookup Input]" name="OLE DB Source Output" startId="Package\Load Authors\Get Authors.Outputs[OLE DB Source Output]" /><path refId="Package\Load Authors.Paths[Lookup Match Output]" endId="Package\Load Authors\Load staging.Inputs[OLE DB Destination Input]" name="Lookup Match Output" startId="Package\Load Authors\Lookup Author.Outputs[Lookup Match Output]" /><path refId="Package\Load Authors.Paths[Lookup No Match Output]" endId="Package\Load Authors\Load Dim.Inputs[OLE DB Destination Input]" name="Lookup No Match Output" startId="Package\Load Authors\Lookup Author.Outputs[Lookup No Match Output]" /></paths>
+        </pipeline>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Sync Staging" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{4896B6E4-C051-53A4-90CC-3C136B1DC9FF}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Sync Staging" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{3F63B55E-8EE3-55C7-BE15-76C3BF2AD0A9}" SQLTask:SqlStatementSource="EXECUTE [dbo].[DW_MergeDimAuthor]" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Update config" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:Description="Execute SQL Task" DTS:DTSID="{F664FE4D-C4F3-518E-B122-2FAEF8A62C04}" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:LocaleID="-1" DTS:ObjectName="Update config" DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1" DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{3F63B55E-8EE3-55C7-BE15-76C3BF2AD0A9}" SQLTask:SqlStatementSource="EXECUTE [dbo].[UpdateLastPackageRowVersion] @tableName = 'Author', @lastRowVersion = ?" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask"><SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::dbts" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" /></SQLTask:SqlTaskData>
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{AC0939A4-54E8-56B9-BCAD-59865CE4FEAE}" DTS:From="Package\Get Database RowVersion" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Get LastRowVersion" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{DB3EB7AD-0973-539F-9420-96048B1080D4}" DTS:From="Package\Get LastRowVersion" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Clean-up staging" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 2]" DTS:CreationName="" DTS:DTSID="{6096A5B7-BC99-5EF8-BFAF-3B14F39B8500}" DTS:From="Package\Clean-up staging" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 2" DTS:To="Package\Load Authors" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 3]" DTS:CreationName="" DTS:DTSID="{5ED6AEF0-67A0-5A64-84E6-D1F54CF57077}" DTS:From="Package\Load Authors" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 3" DTS:To="Package\Sync Staging" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 4]" DTS:CreationName="" DTS:DTSID="{DF3328F1-531E-58EA-B985-8AC9184093F6}" DTS:From="Package\Sync Staging" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 4" DTS:To="Package\Update config" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>
