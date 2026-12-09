@@ -48,7 +48,7 @@ GRUPO-2-Data-Management-and-BI/
 
 - Álvaro Rojas Machuca
 - Iván Daniel Aramayo Valeriano
-- Janet Jael Martínez
+- Janeth Hael Martinez Sarzuri
 - Rodrigo Ojeda Ajata
 
 ## Semana 1: Diseño e implementación de la base de datos (OLTP)
