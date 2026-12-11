@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PubsDashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5ced5e11-0d5c-436a-9c37-0e8339a05192"
+  }
+}

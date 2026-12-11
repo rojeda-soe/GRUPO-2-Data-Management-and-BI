@@ -1,15 +1,25 @@
 <Solution>
   <Folder Name="/Databases/" />
   <Folder Name="/Databases/OLTP/">
-    <Project Path="PubsOLTP/PubsOLTP.sqlproj">
+    <Project Path="PubsOLTP/PubsOLTP.sqlproj" Id="66cf5a35-341a-4ad7-bcdc-291831268d89">
       <Build />
       <Deploy />
     </Project>
   </Folder>
   <Folder Name="/Databases/DataWarehouse/">
-    <Project Path="PubsDW/PubsDW.sqlproj">
+    <Project Path="PubsDW/PubsDW.sqlproj" Id="b7e1d6a2-4c3f-4e8a-9a51-2f0c8d6e7b13">
       <Build />
       <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/ETL/">
+    <Project Path="PubsETL/PubsETL.dtproj" Type="c9674dcb-5085-4a16-b785-4c70dd1589bd">
+      <BuildType Project="Development" />
+    </Project>
+  </Folder>
+  <Folder Name="/OLAP/">
+    <Project Path="PubsOLAP/PubsOLAP.smproj" Type="6870e480-7721-4708-bfb8-9ae898aa21b3" Id="5b0c2e7a-3d41-4f8e-9a62-7c1e4d9b2f10">
+      <BuildType Project="Development" />
     </Project>
   </Folder>
 </Solution>

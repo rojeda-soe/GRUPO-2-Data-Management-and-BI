@@ -172,7 +172,7 @@ BEGIN
 	      ,s.[ord_num]
 	      ,s.[title_id]
 	      ,OrderDateKey = CONVERT(INT, CONVERT(CHAR(8), s.[ord_date], 112))
-	      ,s.[qty]
+	      ,qty          = CONVERT(INT, s.[qty])
 	      ,UnitPrice    = t.[price]
 	      ,SalesAmount  = s.[qty] * t.[price]
 	      ,s.[payterms]

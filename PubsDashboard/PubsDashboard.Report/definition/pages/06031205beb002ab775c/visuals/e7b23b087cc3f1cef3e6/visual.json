@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e7b23b087cc3f1cef3e6",
+  "position": {
+    "x": 1100.441640378549,
+    "y": 22.712933753943219,
+    "z": 3000,
+    "height": 60,
+    "width": 160,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Tienda"
+                    }
+                  },
+                  "Property": "Tienda"
+                }
+              },
+              "queryRef": "Tienda.Tienda",
+              "nativeQueryRef": "Tienda",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "96f38fccf7da23b7c2e6",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Tienda"
+              }
+            },
+            "Property": "Tienda"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "168bc6ea550d16749185",
+  "position": {
+    "x": 20.441640378548897,
+    "y": 424.73186119873816,
+    "z": 17000,
+    "height": 161.26182965299685,
+    "width": 809.71608832807578,
+    "tabOrder": 17000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Título"
+                    }
+                  },
+                  "Property": "Categoría"
+                }
+              },
+              "queryRef": "Título.Categoría",
+              "nativeQueryRef": "Categoría",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Título"
+                    }
+                  },
+                  "Property": "Título"
+                }
+              },
+              "queryRef": "Título.Título",
+              "nativeQueryRef": "Título",
+              "active": false
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ventas"
+                    }
+                  },
+                  "Property": "Monto Ventas"
+                }
+              },
+              "queryRef": "Ventas.Monto Ventas",
+              "nativeQueryRef": "Monto Ventas"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ventas"
+                    }
+                  },
+                  "Property": "Cantidad Total"
+                }
+              },
+              "queryRef": "Ventas.Cantidad Total",
+              "nativeQueryRef": "Cantidad Total"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ventas"
+                    }
+                  },
+                  "Property": "% Monto del Total"
+                }
+              },
+              "queryRef": "Ventas.% Monto del Total",
+              "nativeQueryRef": "% Monto del Total"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Títulos por Categoría'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "575c23d8a39a3dd770c3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Título"
+              }
+            },
+            "Property": "Categoría"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "d10928a09edd4ddec004",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Título"
+              }
+            },
+            "Property": "Título"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "d4f6c4fdfc1c36415687",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Ventas"
+              }
+            },
+            "Property": "Monto Ventas"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0298d2d839e0b911e3bc",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Ventas"
+              }
+            },
+            "Property": "Cantidad Total"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0c87a30ea1bb9e035011",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Ventas"
+              }
+            },
+            "Property": "% Monto del Total"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

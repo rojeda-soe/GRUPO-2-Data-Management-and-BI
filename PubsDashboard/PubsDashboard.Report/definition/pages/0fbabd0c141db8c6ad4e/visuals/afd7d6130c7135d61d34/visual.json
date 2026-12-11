@@ -1,0 +1,65 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "afd7d6130c7135d61d34",
+  "position": {
+    "x": 307.76025236593063,
+    "y": 585.993690851735,
+    "z": 18002,
+    "height": 107.88643533123029,
+    "width": 212.36593059936908,
+    "tabOrder": 18002
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Realizado por: "
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Álvaro Rojas Machuca"
+                  }
+                ],
+                "listType": "bullet"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Iván Daniel Aramayo Valeriano"
+                  }
+                ],
+                "listType": "bullet"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Janeth Hael Martinez Sarzuri"
+                  }
+                ],
+                "listType": "bullet"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Rodrigo Ojeda Ajata"
+                  }
+                ],
+                "listType": "bullet"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

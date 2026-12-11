@@ -1,0 +1,1210 @@
+{
+  "name": "SemanticModel",
+  "compatibilityLevel": 1600,
+  "model": {
+    "description": "Modelo tabular de ventas de libros (Pubs) - Grupo 2",
+    "culture": "en-US",
+    "dataSources": [
+      {
+        "type": "structured",
+        "name": "SQL/localhost;PubsDW",
+        "connectionDetails": {
+          "protocol": "tds",
+          "address": {
+            "server": "localhost",
+            "database": "PubsDW"
+          },
+          "authentication": null,
+          "query": null
+        },
+        "credential": {
+          "AuthenticationKind": "ServiceAccount",
+          "kind": "SQL",
+          "path": "localhost;PubsDW",
+          "EncryptConnection": false
+        }
+      }
+    ],
+    "tables": [
+      {
+        "name": "Ventas",
+        "description": "Origen: PubsDW.dbo.FactSales",
+        "columns": [
+          {
+            "name": "StoreID",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "StoreID"
+          },
+          {
+            "name": "Número de Orden",
+            "dataType": "string",
+            "sourceColumn": "OrderNumber"
+          },
+          {
+            "name": "TitleID",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "TitleID"
+          },
+          {
+            "name": "OrderDateKey",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "OrderDateKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreSK",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "StoreSK",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "TitleSK",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "TitleSK",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quantity",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "Quantity",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "UnitPrice",
+            "dataType": "decimal",
+            "isHidden": true,
+            "sourceColumn": "UnitPrice",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "SalesAmount",
+            "dataType": "decimal",
+            "isHidden": true,
+            "sourceColumn": "SalesAmount",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Condición de Pago",
+            "dataType": "string",
+            "sourceColumn": "PayTerms"
+          },
+          {
+            "name": "OrderDate",
+            "dataType": "dateTime",
+            "isHidden": true,
+            "sourceColumn": "OrderDate"
+          },
+          {
+            "type": "calculated",
+            "name": "Tamaño de Venta",
+            "dataType": "string",
+            "isDataTypeInferred": true,
+            "description": "Clasifica cada linea de venta segun la cantidad de ejemplares.",
+            "expression": [
+              "SWITCH(TRUE(),",
+              "    Ventas[Quantity] <= 10, \"Pequeña (1-10)\",",
+              "    Ventas[Quantity] <= 30, \"Mediana (11-30)\",",
+              "    \"Grande (> 30)\"",
+              ")"
+            ]
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/localhost;PubsDW\",",
+                "    dbo_FactSales = Source{[Schema=\"dbo\",Item=\"FactSales\"]}[Data]",
+                "in",
+                "    dbo_FactSales"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Cantidad Total",
+            "description": "Ejemplares vendidos.",
+            "expression": "SUM(Ventas[Quantity])",
+            "formatString": "#,0",
+            "displayFolder": "Básicas"
+          },
+          {
+            "name": "Monto Ventas",
+            "description": "Cantidad x precio del titulo.",
+            "expression": "SUM(Ventas[SalesAmount])",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Básicas"
+          },
+          {
+            "name": "Órdenes",
+            "description": "Ordenes distintas (tienda + numero de orden); una orden puede tener varios titulos.",
+            "expression": "COUNTROWS(SUMMARIZE(Ventas, Ventas[StoreID], Ventas[Número de Orden]))",
+            "formatString": "#,0",
+            "displayFolder": "Básicas"
+          },
+          {
+            "name": "Líneas de Venta",
+            "description": "Filas de la tabla de hechos (orden x titulo).",
+            "expression": "COUNTROWS(Ventas)",
+            "formatString": "#,0",
+            "displayFolder": "Básicas"
+          },
+          {
+            "name": "Precio Promedio",
+            "expression": "DIVIDE([Monto Ventas], [Cantidad Total])",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Básicas"
+          },
+          {
+            "name": "Ticket Promedio",
+            "description": "Monto promedio por orden.",
+            "expression": "DIVIDE([Monto Ventas], [Órdenes])",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Básicas"
+          },
+          {
+            "name": "Títulos Vendidos",
+            "expression": "DISTINCTCOUNT(Ventas[TitleSK])",
+            "formatString": "#,0",
+            "displayFolder": "Básicas"
+          },
+          {
+            "name": "Tiendas con Ventas",
+            "expression": "DISTINCTCOUNT(Ventas[StoreSK])",
+            "formatString": "#,0",
+            "displayFolder": "Básicas"
+          },
+          {
+            "name": "Cantidad Venta Pequeña",
+            "expression": "CALCULATE([Cantidad Total], Ventas[Tamaño de Venta] = \"Pequeña (1-10)\")",
+            "formatString": "#,0",
+            "displayFolder": "Por Tamaño de Venta"
+          },
+          {
+            "name": "Cantidad Venta Mediana",
+            "expression": "CALCULATE([Cantidad Total], Ventas[Tamaño de Venta] = \"Mediana (11-30)\")",
+            "formatString": "#,0",
+            "displayFolder": "Por Tamaño de Venta"
+          },
+          {
+            "name": "Cantidad Venta Grande",
+            "expression": "CALCULATE([Cantidad Total], Ventas[Tamaño de Venta] = \"Grande (> 30)\")",
+            "formatString": "#,0",
+            "displayFolder": "Por Tamaño de Venta"
+          },
+          {
+            "name": "Monto Venta Pequeña",
+            "expression": "CALCULATE([Monto Ventas], Ventas[Tamaño de Venta] = \"Pequeña (1-10)\")",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Por Tamaño de Venta"
+          },
+          {
+            "name": "Monto Venta Mediana",
+            "expression": "CALCULATE([Monto Ventas], Ventas[Tamaño de Venta] = \"Mediana (11-30)\")",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Por Tamaño de Venta"
+          },
+          {
+            "name": "Monto Venta Grande",
+            "expression": "CALCULATE([Monto Ventas], Ventas[Tamaño de Venta] = \"Grande (> 30)\")",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Por Tamaño de Venta"
+          },
+          {
+            "name": "Monto Net 30",
+            "expression": "CALCULATE([Monto Ventas], Ventas[Condición de Pago] = \"Net 30\")",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Por Condición de Pago"
+          },
+          {
+            "name": "Monto Net 60",
+            "expression": "CALCULATE([Monto Ventas], Ventas[Condición de Pago] = \"Net 60\")",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Por Condición de Pago"
+          },
+          {
+            "name": "Monto Contra Factura",
+            "description": "Ventas pagadas al momento de facturar (payterms = ON invoice).",
+            "expression": "CALCULATE([Monto Ventas], Ventas[Condición de Pago] = \"ON invoice\")",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Por Condición de Pago"
+          },
+          {
+            "name": "% Monto del Total",
+            "description": "Participacion sobre el total general de ventas.",
+            "expression": "DIVIDE([Monto Ventas], CALCULATE([Monto Ventas], ALL(Ventas)))",
+            "formatString": "0.00 %;-0.00 %;0.00 %",
+            "displayFolder": "Porcentajes"
+          },
+          {
+            "name": "% Ventas Grandes",
+            "expression": "DIVIDE([Monto Venta Grande], [Monto Ventas])",
+            "formatString": "0.00 %;-0.00 %;0.00 %",
+            "displayFolder": "Porcentajes"
+          },
+          {
+            "name": "% Pago Contra Factura",
+            "expression": "DIVIDE([Monto Contra Factura], [Monto Ventas])",
+            "formatString": "0.00 %;-0.00 %;0.00 %",
+            "displayFolder": "Porcentajes"
+          },
+          {
+            "name": "Monto Año Anterior",
+            "expression": "CALCULATE([Monto Ventas], SAMEPERIODLASTYEAR(Fecha[Fecha]))",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Tiempo"
+          },
+          {
+            "name": "Variación Anual %",
+            "expression": "DIVIDE([Monto Ventas] - [Monto Año Anterior], [Monto Año Anterior])",
+            "formatString": "0.00 %;-0.00 %;0.00 %",
+            "displayFolder": "Tiempo"
+          },
+          {
+            "name": "Monto Acumulado Año",
+            "expression": "TOTALYTD([Monto Ventas], Fecha[Fecha])",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Tiempo"
+          },
+          {
+            "name": "Monto Ventas Autor",
+            "description": "Monto ponderado por el % de regalias de cada autor (royaltyper); la suma por autores no duplica las ventas.",
+            "expression": "SUMX('Título Autor', DIVIDE('Título Autor'[RoyaltyPercentage], 100) * [Monto Ventas])",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "displayFolder": "Autores"
+          },
+          {
+            "name": "Cantidad Vendida Autor",
+            "description": "Ejemplares ponderados por el % de regalias de cada autor.",
+            "expression": "SUMX('Título Autor', DIVIDE('Título Autor'[RoyaltyPercentage], 100) * [Cantidad Total])",
+            "formatString": "#,0.0",
+            "displayFolder": "Autores"
+          },
+          {
+            "name": "Títulos del Autor",
+            "expression": "COUNTROWS('Título Autor')",
+            "formatString": "#,0",
+            "displayFolder": "Autores"
+          }
+        ]
+      },
+      {
+        "name": "Fecha",
+        "description": "Origen: PubsDW.dbo.DimDate",
+        "dataCategory": "Time",
+        "columns": [
+          {
+            "name": "DateKey",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "DateKey",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Fecha",
+            "dataType": "dateTime",
+            "isKey": true,
+            "sourceColumn": "FullDate",
+            "formatString": "dd/mm/yyyy"
+          },
+          {
+            "name": "DayNumberOfWeek",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "DayNumberOfWeek",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Día de la Semana",
+            "dataType": "string",
+            "sourceColumn": "DayNameOfWeek",
+            "sortByColumn": "DayNumberOfWeek"
+          },
+          {
+            "name": "DayNumberOfMonth",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "DayNumberOfMonth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "DayNumberOfYear",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "DayNumberOfYear",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "WeekNumberOfYear",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "WeekNumberOfYear",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Mes",
+            "dataType": "string",
+            "sourceColumn": "MonthName",
+            "sortByColumn": "MonthNumberOfYear"
+          },
+          {
+            "name": "MonthNumberOfYear",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "MonthNumberOfYear",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Trimestre",
+            "dataType": "int64",
+            "sourceColumn": "CalendarQuarter",
+            "formatString": "0",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Año",
+            "dataType": "int64",
+            "sourceColumn": "CalendarYear",
+            "formatString": "0",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Semestre",
+            "dataType": "int64",
+            "sourceColumn": "CalendarSemester",
+            "formatString": "0",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/localhost;PubsDW\",",
+                "    dbo_DimDate = Source{[Schema=\"dbo\",Item=\"DimDate\"]}[Data]",
+                "in",
+                "    dbo_DimDate"
+              ]
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Calendario",
+            "levels": [
+              {
+                "name": "Año",
+                "ordinal": 0,
+                "column": "Año"
+              },
+              {
+                "name": "Semestre",
+                "ordinal": 1,
+                "column": "Semestre"
+              },
+              {
+                "name": "Trimestre",
+                "ordinal": 2,
+                "column": "Trimestre"
+              },
+              {
+                "name": "Mes",
+                "ordinal": 3,
+                "column": "Mes"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Tienda",
+        "description": "Origen: PubsDW.dbo.DimStore",
+        "columns": [
+          {
+            "name": "StoreSK",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "StoreSK",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StoreID",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "StoreID"
+          },
+          {
+            "name": "Tienda",
+            "dataType": "string",
+            "sourceColumn": "StoreName"
+          },
+          {
+            "name": "StoreAddress",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "StoreAddress"
+          },
+          {
+            "name": "Ciudad",
+            "dataType": "string",
+            "sourceColumn": "City"
+          },
+          {
+            "name": "Estado",
+            "dataType": "string",
+            "sourceColumn": "State"
+          },
+          {
+            "name": "ZipCode",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "ZipCode"
+          },
+          {
+            "name": "DiscountType",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "DiscountType"
+          },
+          {
+            "name": "LowQty",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "LowQty",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "HighQty",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "HighQty",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Discount",
+            "dataType": "decimal",
+            "isHidden": true,
+            "sourceColumn": "Discount",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Descuento de Tienda",
+            "dataType": "string",
+            "isDataTypeInferred": true,
+            "description": "Descuento negociado por la tienda (pubs.dbo.discounts).",
+            "expression": "IF(ISBLANK(Tienda[Discount]), \"Sin descuento\", Tienda[DiscountType] & \" (\" & FORMAT(Tienda[Discount], \"0.00\") & \"%)\")"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/localhost;PubsDW\",",
+                "    dbo_DimStore = Source{[Schema=\"dbo\",Item=\"DimStore\"]}[Data]",
+                "in",
+                "    dbo_DimStore"
+              ]
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Ubicación",
+            "levels": [
+              {
+                "name": "Estado",
+                "ordinal": 0,
+                "column": "Estado"
+              },
+              {
+                "name": "Ciudad",
+                "ordinal": 1,
+                "column": "Ciudad"
+              },
+              {
+                "name": "Tienda",
+                "ordinal": 2,
+                "column": "Tienda"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Título",
+        "description": "Origen: PubsDW.dbo.DimTitle",
+        "columns": [
+          {
+            "name": "TitleSK",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "TitleSK",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "TitleID",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "TitleID"
+          },
+          {
+            "name": "Título",
+            "dataType": "string",
+            "sourceColumn": "Title"
+          },
+          {
+            "name": "TitleType",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "TitleType"
+          },
+          {
+            "name": "PublisherID",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "PublisherID"
+          },
+          {
+            "name": "Editorial",
+            "dataType": "string",
+            "sourceColumn": "PublisherName"
+          },
+          {
+            "name": "Ciudad Editorial",
+            "dataType": "string",
+            "sourceColumn": "PublisherCity"
+          },
+          {
+            "name": "PublisherState",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "PublisherState"
+          },
+          {
+            "name": "País Editorial",
+            "dataType": "string",
+            "sourceColumn": "PublisherCountry"
+          },
+          {
+            "name": "Precio de Lista",
+            "dataType": "decimal",
+            "sourceColumn": "Price",
+            "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Advance",
+            "dataType": "decimal",
+            "isHidden": true,
+            "sourceColumn": "Advance",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Royalty",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "Royalty",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "YtdSales",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "YtdSales",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Notes",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "Notes"
+          },
+          {
+            "name": "PublishedDate",
+            "dataType": "dateTime",
+            "isHidden": true,
+            "sourceColumn": "PublishedDate"
+          },
+          {
+            "type": "calculated",
+            "name": "Categoría",
+            "dataType": "string",
+            "isDataTypeInferred": true,
+            "description": "Tipo de libro traducido al español.",
+            "expression": [
+              "SWITCH(TRIM('Título'[TitleType]),",
+              "    \"business\", \"Negocios\",",
+              "    \"mod_cook\", \"Cocina moderna\",",
+              "    \"trad_cook\", \"Cocina tradicional\",",
+              "    \"popular_comp\", \"Computación\",",
+              "    \"psychology\", \"Psicología\",",
+              "    \"UNDECIDED\", \"Sin definir\",",
+              "    TRIM('Título'[TitleType])",
+              ")"
+            ]
+          },
+          {
+            "type": "calculated",
+            "name": "Rango de Precio",
+            "dataType": "string",
+            "isDataTypeInferred": true,
+            "expression": [
+              "SWITCH(TRUE(),",
+              "    ISBLANK('Título'[Precio de Lista]), \"Sin precio\",",
+              "    'Título'[Precio de Lista] < 10, \"Económico (< $10)\",",
+              "    'Título'[Precio de Lista] < 20, \"Estándar ($10 - $20)\",",
+              "    \"Premium (>= $20)\"",
+              ")"
+            ]
+          },
+          {
+            "type": "calculated",
+            "name": "Año de Publicación",
+            "dataType": "int64",
+            "isDataTypeInferred": true,
+            "expression": "YEAR('Título'[PublishedDate])",
+            "formatString": "0",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/localhost;PubsDW\",",
+                "    dbo_DimTitle = Source{[Schema=\"dbo\",Item=\"DimTitle\"]}[Data]",
+                "in",
+                "    dbo_DimTitle"
+              ]
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Por Categoría",
+            "levels": [
+              {
+                "name": "Categoría",
+                "ordinal": 0,
+                "column": "Categoría"
+              },
+              {
+                "name": "Título",
+                "ordinal": 1,
+                "column": "Título"
+              }
+            ]
+          },
+          {
+            "name": "Por Editorial",
+            "levels": [
+              {
+                "name": "País Editorial",
+                "ordinal": 0,
+                "column": "País Editorial"
+              },
+              {
+                "name": "Editorial",
+                "ordinal": 1,
+                "column": "Editorial"
+              },
+              {
+                "name": "Título",
+                "ordinal": 2,
+                "column": "Título"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Autor",
+        "description": "Origen: PubsDW.dbo.DimAuthor",
+        "columns": [
+          {
+            "name": "AuthorSK",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "AuthorSK",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AuthorID",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "AuthorID"
+          },
+          {
+            "name": "FirstName",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "FirstName"
+          },
+          {
+            "name": "LastName",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "LastName"
+          },
+          {
+            "name": "Phone",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "Phone"
+          },
+          {
+            "name": "Address",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "Address"
+          },
+          {
+            "name": "Ciudad",
+            "dataType": "string",
+            "sourceColumn": "City"
+          },
+          {
+            "name": "Estado",
+            "dataType": "string",
+            "sourceColumn": "State"
+          },
+          {
+            "name": "ZipCode",
+            "dataType": "string",
+            "isHidden": true,
+            "sourceColumn": "ZipCode"
+          },
+          {
+            "name": "Contract",
+            "dataType": "boolean",
+            "isHidden": true,
+            "sourceColumn": "Contract"
+          },
+          {
+            "type": "calculated",
+            "name": "Autor",
+            "dataType": "string",
+            "isDataTypeInferred": true,
+            "description": "Nombre completo del autor.",
+            "expression": "CONCATENATE(CONCATENATE(Autor[FirstName], \" \"), Autor[LastName])"
+          },
+          {
+            "type": "calculated",
+            "name": "Con Contrato",
+            "dataType": "string",
+            "isDataTypeInferred": true,
+            "expression": "IF(Autor[Contract], \"Sí\", \"No\")"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/localhost;PubsDW\",",
+                "    dbo_DimAuthor = Source{[Schema=\"dbo\",Item=\"DimAuthor\"]}[Data]",
+                "in",
+                "    dbo_DimAuthor"
+              ]
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Ubicación",
+            "levels": [
+              {
+                "name": "Estado",
+                "ordinal": 0,
+                "column": "Estado"
+              },
+              {
+                "name": "Ciudad",
+                "ordinal": 1,
+                "column": "Ciudad"
+              },
+              {
+                "name": "Autor",
+                "ordinal": 2,
+                "column": "Autor"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Título Autor",
+        "description": "Origen: PubsDW.dbo.BridgeTitleAuthor",
+        "isHidden": true,
+        "columns": [
+          {
+            "name": "TitleSK",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "TitleSK",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AuthorSK",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "AuthorSK",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AuthorOrder",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "AuthorOrder",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RoyaltyPercentage",
+            "dataType": "int64",
+            "isHidden": true,
+            "sourceColumn": "RoyaltyPercentage",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Partition",
+            "dataView": "full",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = #\"SQL/localhost;PubsDW\",",
+                "    dbo_BridgeTitleAuthor = Source{[Schema=\"dbo\",Item=\"BridgeTitleAuthor\"]}[Data]",
+                "in",
+                "    dbo_BridgeTitleAuthor"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Ventas_Fecha",
+        "fromTable": "Ventas",
+        "fromColumn": "OrderDateKey",
+        "toTable": "Fecha",
+        "toColumn": "DateKey"
+      },
+      {
+        "name": "Ventas_Tienda",
+        "fromTable": "Ventas",
+        "fromColumn": "StoreSK",
+        "toTable": "Tienda",
+        "toColumn": "StoreSK"
+      },
+      {
+        "name": "Ventas_Titulo",
+        "fromTable": "Ventas",
+        "fromColumn": "TitleSK",
+        "toTable": "Título",
+        "toColumn": "TitleSK"
+      },
+      {
+        "name": "TituloAutor_Titulo",
+        "fromTable": "Título Autor",
+        "fromColumn": "TitleSK",
+        "toTable": "Título",
+        "toColumn": "TitleSK",
+        "crossFilteringBehavior": "bothDirections"
+      },
+      {
+        "name": "TituloAutor_Autor",
+        "fromTable": "Título Autor",
+        "fromColumn": "AuthorSK",
+        "toTable": "Autor",
+        "toColumn": "AuthorSK"
+      }
+    ],
+    "perspectives": [
+      {
+        "name": "Ventas",
+        "tables": [
+          {
+            "name": "Fecha",
+            "columns": [
+              {
+                "name": "Año"
+              },
+              {
+                "name": "Semestre"
+              },
+              {
+                "name": "Trimestre"
+              },
+              {
+                "name": "Mes"
+              }
+            ],
+            "hierarchies": [
+              {
+                "name": "Calendario"
+              }
+            ]
+          },
+          {
+            "name": "Tienda",
+            "columns": [
+              {
+                "name": "Tienda"
+              },
+              {
+                "name": "Ciudad"
+              },
+              {
+                "name": "Estado"
+              },
+              {
+                "name": "Descuento de Tienda"
+              }
+            ],
+            "hierarchies": [
+              {
+                "name": "Ubicación"
+              }
+            ]
+          },
+          {
+            "name": "Título",
+            "columns": [
+              {
+                "name": "Título"
+              },
+              {
+                "name": "Categoría"
+              },
+              {
+                "name": "Editorial"
+              },
+              {
+                "name": "Rango de Precio"
+              }
+            ],
+            "hierarchies": [
+              {
+                "name": "Por Categoría"
+              },
+              {
+                "name": "Por Editorial"
+              }
+            ]
+          },
+          {
+            "name": "Ventas",
+            "columns": [
+              {
+                "name": "Condición de Pago"
+              },
+              {
+                "name": "Tamaño de Venta"
+              }
+            ],
+            "measures": [
+              {
+                "name": "Cantidad Total"
+              },
+              {
+                "name": "Monto Ventas"
+              },
+              {
+                "name": "Órdenes"
+              },
+              {
+                "name": "Líneas de Venta"
+              },
+              {
+                "name": "Precio Promedio"
+              },
+              {
+                "name": "Ticket Promedio"
+              },
+              {
+                "name": "Títulos Vendidos"
+              },
+              {
+                "name": "Tiendas con Ventas"
+              },
+              {
+                "name": "Cantidad Venta Pequeña"
+              },
+              {
+                "name": "Cantidad Venta Mediana"
+              },
+              {
+                "name": "Cantidad Venta Grande"
+              },
+              {
+                "name": "Monto Venta Pequeña"
+              },
+              {
+                "name": "Monto Venta Mediana"
+              },
+              {
+                "name": "Monto Venta Grande"
+              },
+              {
+                "name": "Monto Net 30"
+              },
+              {
+                "name": "Monto Net 60"
+              },
+              {
+                "name": "Monto Contra Factura"
+              },
+              {
+                "name": "% Monto del Total"
+              },
+              {
+                "name": "% Ventas Grandes"
+              },
+              {
+                "name": "% Pago Contra Factura"
+              },
+              {
+                "name": "Monto Año Anterior"
+              },
+              {
+                "name": "Variación Anual %"
+              },
+              {
+                "name": "Monto Acumulado Año"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Autores",
+        "tables": [
+          {
+            "name": "Fecha",
+            "columns": [
+              {
+                "name": "Año"
+              },
+              {
+                "name": "Trimestre"
+              },
+              {
+                "name": "Mes"
+              }
+            ],
+            "hierarchies": [
+              {
+                "name": "Calendario"
+              }
+            ]
+          },
+          {
+            "name": "Autor",
+            "columns": [
+              {
+                "name": "Autor"
+              },
+              {
+                "name": "Ciudad"
+              },
+              {
+                "name": "Estado"
+              },
+              {
+                "name": "Con Contrato"
+              }
+            ],
+            "hierarchies": [
+              {
+                "name": "Ubicación"
+              }
+            ]
+          },
+          {
+            "name": "Título",
+            "columns": [
+              {
+                "name": "Título"
+              },
+              {
+                "name": "Categoría"
+              },
+              {
+                "name": "Editorial"
+              }
+            ],
+            "hierarchies": [
+              {
+                "name": "Por Categoría"
+              }
+            ]
+          },
+          {
+            "name": "Ventas",
+            "measures": [
+              {
+                "name": "Monto Ventas Autor"
+              },
+              {
+                "name": "Cantidad Vendida Autor"
+              },
+              {
+                "name": "Títulos del Autor"
+              },
+              {
+                "name": "Monto Ventas"
+              },
+              {
+                "name": "Cantidad Total"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "roles": [
+      {
+        "name": "Lectores",
+        "description": "Acceso de solo lectura al modelo (agregar aqui los usuarios de negocio).",
+        "modelPermission": "read"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "ClientCompatibilityLevel",
+        "value": "700"
+      }
+    ]
+  },
+  "id": "SemanticModel"
+}

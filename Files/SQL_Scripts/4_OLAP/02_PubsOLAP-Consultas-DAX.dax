@@ -1,0 +1,63 @@
+// Consultas DAX de prueba sobre el modelo tabular PubsOLAP.
+// Ejecutar en SSMS: conectarse a Analysis Services (localhost) -> clic derecho
+// en la base PubsOLAP -> New Query -> DAX (o en DAX Studio). Una consulta a la vez.
+
+// 1. Totales generales (esperado: 493 ejemplares, $6,676.90, 16 ordenes, 21 lineas)
+EVALUATE
+ROW(
+    "Cantidad Total", [Cantidad Total],
+    "Monto Ventas", [Monto Ventas],
+    "Ordenes", [Órdenes],
+    "Lineas de Venta", [Líneas de Venta],
+    "Ticket Promedio", [Ticket Promedio]
+)
+
+// 2. Ventas por año con comparacion contra el año anterior
+//    (esperado: 1992 = $1,376.80 | 1993 = $3,698.05 | 1994 = $1,602.05)
+EVALUATE
+SUMMARIZECOLUMNS(
+    Fecha[Año],
+    "Monto Ventas", [Monto Ventas],
+    "Monto Año Anterior", [Monto Año Anterior],
+    "Variacion Anual %", [Variación Anual %]
+)
+ORDER BY Fecha[Año]
+
+// 3. Ventas por tienda y participacion sobre el total
+EVALUATE
+SUMMARIZECOLUMNS(
+    Tienda[Tienda],
+    "Monto Ventas", [Monto Ventas],
+    "% del Total", [% Monto del Total]
+)
+ORDER BY [Monto Ventas] DESC
+
+// 4. Ventas por tamaño de venta y por condicion de pago
+EVALUATE
+SUMMARIZECOLUMNS(
+    Ventas[Tamaño de Venta],
+    Ventas[Condición de Pago],
+    "Cantidad Total", [Cantidad Total],
+    "Monto Ventas", [Monto Ventas]
+)
+
+// 5. Autores: monto sin ponderar vs ponderado por % de regalias (tabla puente)
+//    La columna ponderada suma exactamente el total de ventas ($6,676.90);
+//    la no ponderada lo supera porque un libro con 2 autores se cuenta 2 veces.
+EVALUATE
+SUMMARIZECOLUMNS(
+    Autor[Autor],
+    "Monto Ventas (sin ponderar)", [Monto Ventas],
+    "Monto Ventas Autor (ponderado)", [Monto Ventas Autor]
+)
+ORDER BY [Monto Ventas Autor (ponderado)] DESC
+
+// 6. Ventas por categoria y editorial
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Título'[Categoría],
+    'Título'[Editorial],
+    "Cantidad Total", [Cantidad Total],
+    "Monto Ventas", [Monto Ventas]
+)
+ORDER BY 'Título'[Categoría]

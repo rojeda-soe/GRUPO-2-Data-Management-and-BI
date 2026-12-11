@@ -1,0 +1,111 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "4afc8e382877fcbdffcb",
+  "position": {
+    "x": 852.87066246056781,
+    "y": 245.29968454258676,
+    "z": 10000,
+    "height": 193.05993690851736,
+    "width": 392.93375394321765,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "donutChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ventas"
+                    }
+                  },
+                  "Property": "Condición de Pago"
+                }
+              },
+              "queryRef": "Ventas.Condición de Pago",
+              "nativeQueryRef": "Condición de Pago",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ventas"
+                    }
+                  },
+                  "Property": "Monto Ventas"
+                }
+              },
+              "queryRef": "Ventas.Monto Ventas",
+              "nativeQueryRef": "Monto Ventas"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ventas por Condición de Pago'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "79782c6897d624974bf5",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Ventas"
+              }
+            },
+            "Property": "Condición de Pago"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "1caa7842e811d75c1ace",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Ventas"
+              }
+            },
+            "Property": "Monto Ventas"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

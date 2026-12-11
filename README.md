@@ -8,14 +8,14 @@ Solución de Inteligencia de Negocios construida de forma incremental sobre la b
 |---|---|---|
 | 1 | Base de datos transaccional (OLTP) en un SQL Server Project | `PubsOLTP` |
 | 2 | Diseño e implementación del almacén de datos (Data Warehouse) | `PubsDW` |
-| 3 | **Paquete ETL (Integration Services) + Job de SQL Server Agent** | `PubsETL` |
-| 4 | Cubo / capa de visualización | *pendiente* |
+| 3 | Paquete ETL (Integration Services) + Job de SQL Server Agent | `PubsETL` |
+| 4 | **Modelo tabular (Analysis Services) + Dashboard de Power BI** | `PubsOLAP`,
 
 ## Estructura del repositorio
 
 ```
 GRUPO-2-Data-Management-and-BI/
-├── PubsBI.slnx                    # Solución de Visual Studio con los tres proyectos
+├── PubsBI.slnx                    # Solución de Visual Studio con los cuatro proyectos
 ├── PubsOLTP/                      # Semana 1: base de datos transaccional (pubs)
 │   ├── dbo/Tables                 # Tablas con columna [RowVersion]
 │   ├── dbo/Views                  # Vista titleview
@@ -35,10 +35,19 @@ GRUPO-2-Data-Management-and-BI/
 │   ├── DimAuthor.dtsx             # Paquete: authors              → DimAuthor
 │   ├── BridgeTitleAuthor.dtsx     # Paquete: titleauthor          → BridgeTitleAuthor
 │   └── FactSales.dtsx             # Paquete: sales                → FactSales
+├── PubsOLAP/                      # Semana 4: proyecto Analysis Services (modelo tabular)
+│   ├── PubsOLAP.smproj            # Proyecto tabular (despliega la base PubsOLAP)
+│   └── PubsOLAP.bim               # Modelo: tablas, relaciones, columnas calculadas, medidas DAX,
+│                                  #         jerarquías, perspectivas y rol
+├── PubsDashboard/                 # Semana 4: dashboard de Power BI (formato PBIP, conexión en vivo a PubsOLAP)
+│   ├── PubsDashboard.pbip         # Abrir este archivo con Power BI Desktop
+│   ├── PubsDashboard.Report/      # Páginas y visuales (formato PBIR, JSON)
+│   └── PubsDashboard.SemanticModel/modelReference.json  # Conexión: localhost / PubsOLAP / Model
 └── Files/SQL_Scripts/             # Los mismos objetos como scripts para SSMS
     ├── 1_OLTP/
     ├── 2_DW/
-    └── 3_JOB/                     # Job de SQL Server Agent que orquesta el ETL
+    ├── 3_JOB/                     # Job de SQL Server Agent que orquesta el ETL
+    └── 4_OLAP/                    # Permisos para procesar el modelo y consultas DAX de prueba
 ```
 ## Docente
 
@@ -375,6 +384,101 @@ Los 5 paquetes se ejecutaron con `dtexec` (SQL Server Integration Services) cont
 | Inserciones en el OLTP: tienda nueva y venta nueva de esa tienda | Insertadas en DimStore y FactSales (con `OrderDateKey = 20261206`) en la misma corrida |
 | Segunda corrida sin cambios | No inserta ni duplica nada (solo actualiza `PackageConfig`) |
 
+## Semana 4: Modelo tabular (Analysis Services)
+
+El proyecto `PubsOLAP` es un modelo tabular de Analysis Services (nivel de compatibilidad 1600, modo *In-Memory* / VertiPaq) construido sobre `PubsDW`. Es la capa semántica: oculta los detalles técnicos del warehouse (llaves subrogadas, IDs, columnas de control), usa nombres de negocio en español y define las métricas con DAX, de modo que Excel o Power BI solo arrastran campos y medidas ya validadas.
+
+### Origen de datos
+
+| Propiedad | Valor |
+|---|---|
+| Origen | `SQL/localhost;PubsDW`: origen estructurado (Power Query) hacia `PubsDW` en `localhost` |
+| Credenciales | *Impersonate Service Account* (Windows): Analysis Services lee el DW con su propia cuenta de servicio, así no se guarda ningún usuario ni contraseña en el repositorio. En Visual Studio (área de trabajo integrada) esa cuenta es el usuario de Windows; en el servidor es `NT Service\MSSQLServerOLAPService`, que recibe permiso con `Files/SQL_Scripts/4_OLAP/01_PubsOLAP-Permisos.sql` |
+| Particiones | Una por tabla, con una consulta M `Source{[Schema="dbo",Item="<tabla>"]}` (no se importan las tablas `staging` ni `PackageConfig`) |
+| Despliegue | Servidor `localhost`, base `PubsOLAP`, cubo `Model` |
+
+### Tablas del modelo
+
+| Tabla (modelo) | Origen (DW) | Visible para el usuario | Columnas calculadas |
+|---|---|---|---|
+| **Ventas** | `FactSales` | Número de Orden, Condición de Pago + todas las medidas | **Tamaño de Venta**: Pequeña (1-10), Mediana (11-30) o Grande (> 30) ejemplares |
+| **Fecha** | `DimDate` | Año, Semestre, Trimestre, Mes, Día de la Semana, Fecha | Marcada como **tabla de fechas** (habilita funciones de inteligencia de tiempo). Mes y Día ordenados por su número |
+| **Tienda** | `DimStore` | Tienda, Ciudad, Estado | **Descuento de Tienda** (tipo y % del descuento, o "Sin descuento") |
+| **Título** | `DimTitle` | Título, Editorial, Ciudad y País Editorial, Precio de Lista | **Categoría** (tipo de libro en español), **Rango de Precio** (Económico / Estándar / Premium), **Año de Publicación** |
+| **Autor** | `DimAuthor` | Ciudad, Estado | **Autor** (`CONCATENATE` de nombre y apellido), **Con Contrato** (Sí/No) |
+| *Título Autor* (oculta) | `BridgeTitleAuthor` | — | — |
+
+Las llaves (`*SK`, `*ID`, `DateKey`) y las columnas numéricas del hecho (`Quantity`, `SalesAmount`...) están **ocultas**: el usuario no las suma directamente, usa las medidas. Así el cálculo queda cerrado en el modelo y nadie puede cambiar la agregación (por ejemplo, "promedio de SalesAmount" en vez de suma).
+
+### Relaciones
+
+```
+                 Fecha                       Tienda
+                   │ 1                          │ 1
+                   │                            │
+                   ▼ *                        * ▼
+                Ventas ─────────────────────────┘
+                   │ *
+                   ▼ 1
+                 Título ◄══(ambas direcciones)══ Título Autor ───► Autor
+                   1                          *        *        1
+```
+
+- `Ventas[OrderDateKey]` → `Fecha[DateKey]`, `Ventas[StoreSK]` → `Tienda[StoreSK]`, `Ventas[TitleSK]` → `Título[TitleSK]`.
+- **Muchos a muchos Título–Autor**: la tabla puente se relaciona con `Título` con **filtro cruzado en ambas direcciones**, así un filtro sobre `Autor` llega a la puente, de ahí a `Título` y de ahí a `Ventas`.
+
+### Medidas DAX (26, organizadas en carpetas)
+
+| Carpeta | Medidas |
+|---|---|
+| Básicas | Cantidad Total, Monto Ventas, Órdenes (distintas por tienda + número de orden), Líneas de Venta, Precio Promedio, Ticket Promedio, Títulos Vendidos, Tiendas con Ventas |
+| Por Tamaño de Venta | Cantidad y Monto de Venta Pequeña / Mediana / Grande (`CALCULATE` con filtro sobre la columna calculada) |
+| Por Condición de Pago | Monto Net 30, Monto Net 60, Monto Contra Factura |
+| Porcentajes | % Monto del Total (`ALL`), % Ventas Grandes, % Pago Contra Factura |
+| Tiempo | Monto Año Anterior (`SAMEPERIODLASTYEAR`), Variación Anual %, Monto Acumulado Año (`TOTALYTD`) |
+| Autores | **Monto Ventas Autor** y **Cantidad Vendida Autor** (ponderadas por el % de regalías de la puente), Títulos del Autor |
+
+`Monto Ventas Autor = SUMX('Título Autor', DIVIDE('Título Autor'[RoyaltyPercentage], 100) * [Monto Ventas])`: un libro con dos autores al 50% reparte su venta entre ambos. Sin la ponderación, `[Monto Ventas]` por autor cuenta la venta completa para cada coautor y la suma de autores supera el total real.
+
+### Jerarquías, perspectivas y rol
+
+- **Jerarquías**: Fecha → *Calendario* (Año › Semestre › Trimestre › Mes); Tienda → *Ubicación* (Estado › Ciudad › Tienda); Título → *Por Categoría* (Categoría › Título) y *Por Editorial* (País › Editorial › Título); Autor → *Ubicación* (Estado › Ciudad › Autor).
+- **Perspectivas**: *Ventas* (tiempo, tiendas, títulos y medidas de ventas) y *Autores* (autores, títulos y medidas ponderadas), para mostrar a cada usuario solo lo que necesita.
+- **Rol** *Lectores* con permiso de lectura, para agregar a los usuarios de negocio.
+
+### Dashboard de Power BI (`PubsDashboard`)
+
+Reporte de Power BI guardado como **proyecto PBIP** (archivos de texto JSON, versionables en GitHub) que se conecta **en vivo** (*Live Connection*) al modelo tabular: no copia datos, cada visual envía consultas DAX a `PubsOLAP` en Analysis Services. La conexión está en `PubsDashboard.SemanticModel/modelReference.json`:
+
+```
+Data Source=localhost;Initial Catalog=PubsOLAP;Cube=Model   (connectionType: analysisServicesDatabaseLive)
+```
+
+| Página | Visuales |
+|---|---|
+| **Resumen de Ventas** | Segmentadores de Año y Tienda · Tarjetas: Monto de Ventas, Ejemplares Vendidos, Órdenes, Ticket Promedio · Columnas: Ventas por Año · Barras: Ventas por Tienda · Anillo: Ventas por Condición de Pago · Barras: Ventas por Categoría · Columnas: Ejemplares por Tamaño de Venta |
+| **Autores y Títulos** | Segmentador de Categoría · Tabla: Ventas por Autor (monto y ejemplares **ponderados** por regalías, títulos del autor) · Barras: Ventas por Editorial · Matriz: Categoría › Título con Monto, Cantidad y % del Total · Anillo: Ejemplares por Rango de Precio |
+
+Todos los visuales usan solo **medidas del modelo** (no agregaciones implícitas), así los números del dashboard son los mismos que en cualquier otra herramienta conectada al cubo.
+
+**Abrir:** con el modelo `PubsOLAP` ya desplegado en `localhost`, abrir `PubsDashboard/PubsDashboard.pbip` en Power BI Desktop (versión reciente; si lo pide, habilitar *Archivo → Opciones → Características de vista previa → Power BI Project (.pbip) save option* y *Store reports using enhanced metadata format (PBIR)*). Para cambiar el servidor: *Transformar datos → Configuración de origen de datos*.
+
+**Crear la conexión desde cero (alternativa):** Power BI Desktop → *Obtener datos → Analysis Services* → Servidor `localhost`, Base de datos `PubsOLAP`, modo **Conectar en vivo** → elegir el modelo `Model` (o las perspectivas *Ventas* / *Autores*) y armar los visuales de la tabla anterior.
+
+### Valores de referencia (datos originales de Pubs)
+
+Calculados con SQL sobre `pubs` para comparar con el modelo después de procesarlo (consultas DAX equivalentes en `Files/SQL_Scripts/4_OLAP/02_PubsOLAP-Consultas-DAX.dax`):
+
+| Medida | Valor esperado |
+|---|---|
+| Cantidad Total / Monto Ventas | 493 / $6,676.90 |
+| Órdenes / Líneas de Venta / Títulos Vendidos / Tiendas con Ventas | 16 / 21 / 16 / 6 |
+| Monto Ventas por año | 1992: $1,376.80 · 1993: $3,698.05 · 1994: $1,602.05 |
+| Por condición de pago | Net 30: $3,657.80 · Net 60: $1,848.45 · ON invoice: $1,170.65 |
+| Por tamaño de venta (cantidad / monto) | Pequeña: 38 / $642.10 · Mediana: 255 / $3,270.90 · Grande: 200 / $2,763.90 |
+| Tienda con más ventas | Barnum's: $1,821.25 |
+| Monto Ventas Autor (top) | Sylvia Panteley $838.00 · Albert Ringer $766.30 · Cheryl Carson $688.50. **Total ponderado = $6,676.90** (igual al total real) |
+
 ## Cómo desplegar
 
 **Opción A: Visual Studio**
@@ -386,11 +490,16 @@ Los 5 paquetes se ejecutaron con `dtexec` (SQL Server Integration Services) cont
 6. En SSMS, crear el catálogo: **Integration Services Catalogs → Create Catalog** (habilitar CLR y asignar contraseña) y una carpeta `Pubs`.
 7. Clic derecho en `PubsETL` → **Deploy** a `localhost`, ruta `/SSISDB/Pubs/PubsETL`.
 8. Ejecutar `Files/SQL_Scripts/3_JOB/PubsETL-Job.sql` y verificar que **SQL Server Agent** esté iniciado.
+9. Instalar **Analysis Services en modo Tabular** (setup de SQL Server → *Add features* → Analysis Services, *Tabular Mode*) y, en Visual Studio, la extensión **Microsoft Analysis Services Projects**.
+10. Ejecutar `Files/SQL_Scripts/4_OLAP/01_PubsOLAP-Permisos.sql` en el motor relacional (permiso de lectura para la cuenta de servicio de Analysis Services). Abrir `PubsOLAP.bim` → menú **Extensions → Model → Process → Process All** (o **Model → Process All**).
+11. Clic derecho en `PubsOLAP` → **Deploy** (servidor `localhost`, base `PubsOLAP`). Para refrescar los datos después de nuevas cargas del ETL: en SSMS, conectarse a Analysis Services → clic derecho en `PubsOLAP` → **Process Database**.
+12. Consultar el modelo: en SSMS con las consultas de `02_PubsOLAP-Consultas-DAX.dax`, en Excel (*Datos → Obtener datos → Desde Analysis Services*) o abriendo el dashboard `PubsDashboard/PubsDashboard.pbip` en Power BI Desktop (conexión en vivo a `localhost` / `PubsOLAP`).
 
 **Opción B: SSMS (scripts)**
 1. `Files/SQL_Scripts/1_OLTP/01_Pubs-GetChangesByRowVersion.sql` (sobre `pubs`, que ya debe tener las columnas `RowVersion`).
 2. `Files/SQL_Scripts/2_DW/01_PubsDW-Schema.sql` → `02_Populate_DimDate.sql` → `03_Patch_DimDate.sql` → `04_Populate_PackageConfig.sql`.
 3. Desplegar `PubsETL` (pasos 6 y 7 de la opción A) y ejecutar `Files/SQL_Scripts/3_JOB/PubsETL-Job.sql`.
+4. Procesar y desplegar `PubsOLAP` desde Visual Studio (pasos 9 a 11 de la opción A).
 
 > Para volver a cargar todo desde cero: vaciar las tablas del DW (primero `FactSales` y `BridgeTitleAuthor`, después las dimensiones) y poner `UPDATE dbo.PackageConfig SET LastRowVersion = 0`.
 

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "51a0794b0cdcbbad2167",
+  "position": {
+    "x": 37.476340694006311,
+    "y": 585.993690851735,
+    "z": 18003,
+    "height": 107.88643533123029,
+    "width": 212.36593059936908,
+    "tabOrder": 18003
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Docente: "
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Ing. Msc. Marcelo Claure"
+                  }
+                ],
+                "listType": "bullet"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
