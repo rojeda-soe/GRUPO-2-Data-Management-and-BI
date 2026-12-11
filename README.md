@@ -9,7 +9,7 @@ Solución de Inteligencia de Negocios construida de forma incremental sobre la b
 | 1 | Base de datos transaccional (OLTP) en un SQL Server Project | `PubsOLTP` |
 | 2 | Diseño e implementación del almacén de datos (Data Warehouse) | `PubsDW` |
 | 3 | Paquete ETL (Integration Services) + Job de SQL Server Agent | `PubsETL` |
-| 4 | **Modelo tabular (Analysis Services) + Dashboard de Power BI** | `PubsOLAP`,
+| 4 | **Modelo tabular (Analysis Services) + Dashboard de Power BI** | `PubsOLAP`|
 
 ## Estructura del repositorio
 
